@@ -182,7 +182,7 @@ index. After clearing out a lot at once, run `segue scan` first so the index kno
 ### Publishing the library
 
 `segue publish` puts a copy of the index and the covers in a hidden `.segue` directory in the collection, where
-[segue on a phone](https://github.com/markryall/segue-ios) looks for them. Mirroring the drive to a bucket with
+[segue on a phone](https://github.com/NIH-Industries/segue-apple) looks for them. Mirroring the drive to a bucket with
 `segue sync` takes them along with the music.
 
 `segue publish b2:my-music` uploads them straight away as well, and remembers where for next time (`segue publish off`
@@ -194,7 +194,7 @@ haven't arrived.
 `segue covers` collects a small cover for every album in the index into `~/.segue/covers.db`, from the art embedded in
 its tracks or a cover kept beside them. An album is the tracks in a folder that share an album tag. The player finds
 its own art as it plays, so this is only for other things that want to show the collection, such as
-[segue on a phone](https://github.com/markryall/segue-ios).
+[segue on a phone](https://github.com/NIH-Industries/segue-apple).
 
 It needs the drive attached. Run again, it only looks at albums that have changed or have no cover yet.
 
