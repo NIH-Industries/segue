@@ -46,8 +46,7 @@ module Segue
 
     # An ordered chain of guard clauses - the priority between them is the
     # point, so leave it flat rather than nesting it to please the metrics
-    # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
-    def next
+    def next # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
       return when_fading if @player.fading?
       return on_play if @preferences.play? && @suspended
       return on_pause if @preferences.pause? && !@suspended
@@ -58,7 +57,6 @@ module Segue
 
       when_manual
     end
-    # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
     # When the head of the queue is due to start, for the playlist to count
     # its times from: as the playing track hands over, or straight away when
