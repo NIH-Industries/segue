@@ -2,11 +2,12 @@
 
 # segue
 
-## Todo (3)
+## Todo (4)
 
 - [Show clock and backtiming](show-clock-and-backtiming.toml) — priority: medium · tags: `timing`, `tui` · 🔒 blocked by: Playlist view
 - [Scheduled events and automation](scheduled-events-and-automation.toml) — priority: low · tags: `automation`, `timing` · 🔒 blocked by: Show clock and backtiming
 - [As-run log](as-run-log.toml) — priority: low · tags: `reporting`
+- [Rewrite in Rust](rewrite-in-rust.toml) — priority: low · tags: `rust`
 
 ## In Progress (2)
 

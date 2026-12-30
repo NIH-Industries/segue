@@ -1,0 +1,14 @@
+name = "Rewrite in Rust"
+status = "todo"
+description = """
+One binary to install with brew, rather than a gem that needs the right Ruby and a compiled sqlite3. A formula called segue, beside the segue-app cask.
+
+- First, while the Ruby version is the one that's right: export example inputs and answers for cues, transitions and loudness as JSON. segue-apple has a card for testing against them, and Android will want them too
+- What it publishes has to stay the same: .segue/manifest.json version 1, the library as bare deflate, the covers as they are
+- It should open the library.db there is, with the cues set by hand still in it
+- Worth fixing on the way: scanning another folder drops every track from the last one, and publish sends all of the library. The demo needs a SEGUE_HOME of its own because of it
+- Decide whether to start with what a collection needs (scan, analyse, covers, quality, publish, sync), and leave the player and carts until later"""
+created_at = "2026-12-30T13:41:03.637421Z"
+updated_at = "2026-12-30T13:41:03.637421Z"
+tags = ["rust"]
+priority = "low"
