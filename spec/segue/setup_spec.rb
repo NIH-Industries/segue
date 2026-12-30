@@ -22,6 +22,7 @@ RSpec.describe Segue::Setup, :sandboxed do
   before do
     make_track("one.mp3")
     allow($stdout).to receive(:write)
+    stub_const("Segue::AppGuide::APP", "/nowhere/Segue.app")
     prefix = "RCLONE_CONFIG_SEGUEB2"
     allow(Segue::Bucket).to receive(:environment)
       .and_return("#{prefix}_TYPE" => "alias", "#{prefix}_REMOTE" => File.dirname(@bucket))
@@ -59,7 +60,7 @@ RSpec.describe Segue::Setup, :sandboxed do
   end
 
   it "gets a collection from a folder to the app, and listens to it last" do
-    setup(@root, "master", "master-secret", "bucket", "y", "y")
+    setup(@root, "y", "master", "master-secret", "bucket", "y")
 
     expect(bucket).to include("one.mp3", ".segue/manifest.json")
     expect(out.string).to include("segue-app-id", "segue-app-secret")
@@ -68,7 +69,7 @@ RSpec.describe Segue::Setup, :sandboxed do
   end
 
   it "makes a private bucket, and keys that reach nothing else" do
-    setup(@root, "master", "master-secret", "bucket", "y", "n")
+    setup(@root, "y", "master", "master-secret", "bucket", "y")
 
     made = requests.to_h { |operation, body| [body&.fetch("keyName", nil) || operation, body] }
     expect(made["b2_create_bucket"]).to include("bucketName" => "bucket", "bucketType" => "allPrivate")
@@ -77,7 +78,7 @@ RSpec.describe Segue::Setup, :sandboxed do
   end
 
   it "keeps the lesser keys where only their owner can read them, and never the master key" do
-    setup(@root, "master", "master-secret", "bucket", "y", "n")
+    setup(@root, "y", "master", "master-secret", "bucket", "y")
 
     expect(File.stat(Segue::Paths.bucket).mode & 0o777).to eq(0o600)
     files = Dir.glob("#{Segue::Paths.home}/**/*").select { |path| File.file?(path) }
@@ -88,10 +89,10 @@ RSpec.describe Segue::Setup, :sandboxed do
   end
 
   it "asks for nothing the second time, and sends only what's new" do
-    setup(@root, "master", "master-secret", "bucket", "y", "y")
+    setup(@root, "y", "master", "master-secret", "bucket", "y")
     make_track("two.mp3")
     requests.clear
-    setup("y")
+    setup
 
     expect(bucket).to include("one.mp3", "two.mp3")
     expect(requests).to be_empty
@@ -99,7 +100,7 @@ RSpec.describe Segue::Setup, :sandboxed do
 
   it "uploads nothing unless that's agreed to" do
     File.write(File.join(@root, "diary.txt"), "private")
-    setup(@root, "master", "master-secret", "bucket", "n")
+    setup(@root, "y", "master", "master-secret", "bucket", "n")
 
     expect(out.string).to include("1 tracks, and 1 other files")
     expect(bucket).to be_empty
@@ -117,7 +118,7 @@ RSpec.describe Segue::Setup, :sandboxed do
   end
 
   it "won't take a home folder, and understands one dragged into the terminal" do
-    setup("/nowhere", Dir.home, "#{@root.gsub(" ", "\\ ")} ", "master", "master-secret", "bucket", "y", "n")
+    setup("/nowhere", Dir.home, "#{@root.gsub(" ", "\\ ")} ", "y", "master", "master-secret", "bucket", "y")
 
     expect(out.string).to include("no folder at /nowhere", "only music in it")
     expect(Segue::Library.new.root).to eq(@root)
@@ -125,7 +126,7 @@ RSpec.describe Segue::Setup, :sandboxed do
 
   it "goes on using a bucket that was set up by hand" do
     Segue::Preferences.new[:publish] = @bucket
-    setup(@root, "y", "n")
+    setup(@root, "y")
 
     expect(bucket).to include("one.mp3")
     expect(requests).to be_empty
@@ -136,29 +137,65 @@ RSpec.describe Segue::Setup, :sandboxed do
     let(:existing) { [{ bucketId: "id", bucketType: "allPublic" }] }
 
     it "won't use it" do
-      expect { setup(@root, "master", "master-secret", "bucket", "n") }
+      expect { setup(@root, "y", "master", "master-secret", "bucket", "n") }
         .to raise_error(Segue::Backblaze::Failure, /is public/)
       expect(bucket).to be_empty
     end
   end
 
-  context "with a key for one bucket" do
-    let(:capabilities) { %w[listBuckets listFiles readFiles writeFiles deleteFiles] }
-    let(:restricted) { { bucketId: "id", bucketName: "bucket" } }
-    let(:existing) { [{ bucketId: "id", bucketType: "allPrivate" }] }
+  it "says what it will do in Backblaze before asking for the key to it" do
+    setup(@root, "y", "master", "master-secret", "bucket", "y")
 
-    it "uploads with that, and says to make one for the app" do
-      setup(@root, "mine", "secret", "y", "n")
+    expect(out.string).to match(/private bucket.*segue-upload.*segue-app.*Should segue do that.*Key ID/m)
+  end
+
+  context "with a bucket and keys made by hand" do
+    let(:existing) { [{ bucketId: "id", bucketType: "allPrivate" }] }
+    let(:reading) { %w[listBuckets listFiles readFiles] }
+    let(:theirs) do
+      only = { bucketId: "id", bucketName: "bucket" }
+      { "up" => [reading + %w[writeFiles deleteFiles], only], "app" => [reading, only],
+        "wide" => [reading + %w[writeFiles], {}], "other" => [reading, { bucketId: "x", bucketName: "elsewhere" }] }
+    end
+
+    def transport(method, url, authorization, body)
+      if authorization.start_with?("Basic ")
+        @allowed, @only = theirs.fetch(authorization.delete_prefix("Basic ").unpack1("m").split(":").first)
+      end
+      super
+    end
+
+    def capabilities = @allowed
+    def restricted = @only
+
+    it "uses them, and makes nothing" do
+      setup(@root, "n", "up", "up-secret", "app", "app-secret", "y")
 
       expect(bucket).to include("one.mp3")
       expect(requests.map(&:first)).not_to include("b2_create_key", "b2_create_bucket")
-      expect(out.string).to include("a read-only key for bucket")
+      expect(out.string).to include("app-secret")
+      expect(Segue::Bucket.load).to have_attributes(name: "bucket", made?: false)
+    end
+
+    it "wants keys that reach only the one bucket, and that can't change anything for the app" do
+      setup(@root, "n", "wide", "s", "y", "app", "s", "y", "up", "s", "up", "s", "y", "other", "s", "y", "app", "s",
+            "y", "n")
+
+      expect(out.string).to include("isn't limited to one bucket", "needs Read and Write", "can change your music",
+                                    "isn't limited to bucket")
+      expect(Segue::Bucket.load.playing.id).to eq("app")
+    end
+
+    it "takes such a key where a master key was wanted" do
+      setup(@root, "y", "up", "s", "app", "s", "y")
+
+      expect(Segue::Bucket.load.uploading.id).to eq("up")
     end
   end
 
   it "sends what it has heard so far when it's stopped" do
-    allow(Segue::Analyser).to receive(:new).and_raise(Interrupt)
-    setup(@root, "master", "master-secret", "bucket", "y", "y")
+    allow(Segue::Covers).to receive(:new).and_raise(Interrupt)
+    setup(@root, "y", "master", "master-secret", "bucket", "y")
 
     expect(out.string).to include("Sending what it's found so far")
     expect(out.string.scan("uploaded to").length).to eq(2)

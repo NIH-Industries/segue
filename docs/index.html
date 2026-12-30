@@ -57,15 +57,21 @@ in ordinary files, so if somewhere better comes along, copy it there and tell th
 brew install nih-industries/tap/segue</code></pre>
 <p>This is the tool that gets a collection ready. It isn't the app.</p>
 
-<h2>2. Get a key from Backblaze</h2>
-<p>Sign in to Backblaze and find <a href="https://secure.backblaze.com/app_keys.htm">Application Keys</a>. Generate a new <strong>master application key</strong>, and keep the page open,
-as it's only shown once.</p>
-<p>segue uses it once, to make a private bucket for your music and two lesser keys that reach nothing else. It doesn't keep it. If something else already uses
-your master key, making a new one stops that working.</p>
+<h2>2. Choose who sets up Backblaze</h2>
+<p>Your music goes in a private bucket, with two keys to it: one to upload with, which stays on your computer, and a read-only one for the app. <strong>segue can make them all
+for you.</strong> It needs your master application key for that, which it uses once and doesn't keep, and it changes nothing else in your account.</p>
+<p>Generate one on Backblaze's <a href="https://secure.backblaze.com/app_keys.htm">Application Keys</a> page, and keep the page open, as it's only shown once. If something else already
+uses your master key, making a new one stops that working.</p>
+<p><strong>Or make them yourself,</strong> if you'd rather not hand over a master key. Say no when setup offers, and it tells you what to make:</p>
+<ol>
+<li>a bucket, with <strong>Private</strong> files</li>
+<li>a <strong>Read and Write</strong> key, allowed access to only that bucket</li>
+<li>a <strong>Read Only</strong> key, allowed access to only that bucket</li>
+</ol>
 
 <h2>3. Run setup</h2>
 <pre><code>segue setup</code></pre>
-<p>It asks which folder your music is in and for that key, and tells you how much there is before it uploads any of it. Use a folder with only music in it,
+<p>It asks which folder your music is in, says what it will do in Backblaze, and tells you how much there is before it uploads any of it. Use a folder with only music in it,
 as everything there is uploaded.</p>
 <p>Uploading is the slow part. If it's interrupted, run <code>segue setup</code> again and it carries on.</p>
 
@@ -73,10 +79,12 @@ as everything there is uploaded.</p>
 password. Anyone could copy it, and sharing music you don't have the rights to is likely to be against the law. The app checks, and warns you if anyone could.</p></div>
 
 <h2>4. Tell the app</h2>
-<p>Once it's uploaded, setup shows a key for the app, which can play your music but not change it. In the app's settings, change the source to
-<strong>Backblaze B2</strong>, enter that key, then choose <strong>Check and save</strong>.</p>
-<p>That's it. Everything you have is there to search and play. Run <code>segue setup</code> again to see the key again. If you lose your phone, delete the key called
-<code>segue-app</code> on Backblaze's site.</p>
+<p>Once it's uploaded, setup shows a code. Install Segue on your phone or iPad, point its camera at the code, and open the link. Segue asks before it uses it.</p>
+<p>If Segue is on the same Mac, setup offers to open it there too.</p>
+<p>The code holds a key that can play your music but not change it. To type it in instead, change the source to <strong>Backblaze B2</strong> in the app's settings, enter the
+key that setup shows, then choose <strong>Check and save</strong>.</p>
+<p>That's it. Everything you have is there to search and play. Run <code>segue setup</code> again for another device. Don't keep a picture of the code, as anyone with it could
+listen too. If you lose your phone, delete the key called <code>segue-app</code> on Backblaze's site.</p>
 
 <h2>5. Make it sound better</h2>
 <p>So far Segue knows what your tracks are called, but not what they sound like. So it treats them all alike: it starts the next one five seconds before
@@ -106,8 +114,8 @@ the end, at whatever volume it was made. Let it listen to them first and it does
 <p>In the first the band is about 16 dB louder than the piano. In the second it's less than 2.</p>
 
 <h3>Have it listen to yours</h3>
-<p>Setup offers to do this once your music is uploaded, and finds the album covers too. It plays every track through from start to finish, only much faster. That can be minutes
-for a few albums, or hours for a big collection on an external drive.</p>
+<p>Setup does this once your music is uploaded, and finds the album covers too. It plays every track through from start to finish, only much faster. A few albums take seconds. For a
+bigger collection it tries some first, tells you how long the rest should take, and asks.</p>
 <p>You can go on playing music meanwhile. Stop it with ctrl-c whenever you like: it sends what it's found so far, and <code>segue setup</code> carries on from there.</p>
 
 <h2>When you get more music</h2>
@@ -130,6 +138,13 @@ changed by mistake replaces the old one. A bucket that setup made keeps what was
 <tr><td>That key can reach more than one bucket</td><td>Make another key, limited to the one your music is in</td></tr>
 <tr><td>Anyone can play and copy this music</td><td>Your bucket is public. Change it to private in its settings on Backblaze's site, then check again</td></tr>
 </table>
+
+<h2>If you change your mind</h2>
+<pre><code>segue setup undo</code></pre>
+<p>If setup made the bucket, this empties it and forgets the keys to it. It says what's there and has you type the bucket's name first, as none of it can be got back. The music on
+your computer isn't touched.</p>
+<p>Then delete the bucket on Backblaze's site, along with the keys called <code>segue-upload</code> and <code>segue-app</code>. If you delete the files there yourself, Backblaze may still say the
+bucket isn't empty, because it keeps the old versions.</p>
 
 <h2 id="elsewhere">Other places to keep it</h2>
 <p>Backblaze is only a suggestion. The app can also play from Amazon S3 and anything that works like it, such as Cloudflare R2, Wasabi or MinIO, and from a web server

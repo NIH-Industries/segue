@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
-require_relative "analyser"
+require_relative "app_guide"
 require_relative "backblaze"
 require_relative "bucket"
 require_relative "bucket_maker"
-require_relative "covers"
 require_relative "library"
+require_relative "listening"
 require_relative "preferences"
 require_relative "prompt"
 require_relative "publisher"
-require_relative "quality_command"
 require_relative "scanner"
 require_relative "syncer"
+require_relative "undo"
 
 module Segue
   # segue setup: gets a collection from a folder to the app, asking for what it
@@ -22,10 +22,13 @@ module Segue
   class Setup
     class Failure < StandardError; end
 
-    FAILURES = [Failure, Segue::Backblaze::Failure, Segue::BucketMaker::Failure, Segue::Prompt::Closed, Segue::Publisher::Failure,
-                Segue::Syncer::Failure, Segue::Replacements::Failure].freeze
+    FAILURES = [Failure, Segue::Backblaze::Failure, Segue::BucketMaker::Failure, Segue::Prompt::Closed,
+                Segue::Publisher::Failure, Segue::Replacements::Failure, Segue::Syncer::Failure,
+                Segue::Undo::Failure].freeze
 
-    def self.command
+    def self.command(action = nil)
+      return Segue::Undo.new.run if action == "undo"
+
       new.run
     rescue Interrupt
       puts "\nstopped - run segue setup again to carry on"
@@ -137,32 +140,12 @@ module Segue
       bucket = Segue::Bucket.load
       return unless bucket && @preferences[:publish] == bucket.remote
 
-      say "", "Your music is ready to play. In the app's settings, change the source to Backblaze B2 and enter:", ""
-      unless bucket.playing
-        return say("  a read-only key for #{bucket.name}, which you can make on #{Segue::BucketMaker::KEYS}")
-      end
-
-      say "  Key ID           #{bucket.playing.id}", "  Application key  #{bucket.playing.secret}", "",
-          "It can play your music but not change it. Keep it to yourself, as anyone with it could listen too."
+      Segue::AppGuide.new(@prompt, @out).explain(bucket)
     end
 
-    # Whatever it's heard is sent, even if it was stopped part way.
     def listen(remote)
-      due = (@library.unanalysed(Segue::Analyser::VERSION) + @library.unmeasured).uniq { |track| track[:key] }.length
-      if due.positive?
-        say "", "It can sound better. Once segue has listened to a track, the app knows where it really ends,",
-            "and how loud it is. There are #{due} to listen to, which can take hours.",
-            "You can play music meanwhile, and stop this with ctrl-c."
-        return unless @prompt.agree?("Start now?", default: true)
-      end
-      hear
+      Segue::Listening.new(@library, @prompt, out: @out).run
       Segue::Publisher.new(@library, out: @out).publish(remote)
-    end
-
-    def hear
-      [Segue::Covers, Segue::Analyser, Segue::QualityCommand].each { |step| step.new(@library, out: @out).run }
-    rescue Interrupt
-      say "", "Stopped. Sending what it's found so far. Run segue setup again to carry on."
     end
   end
 end

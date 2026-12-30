@@ -2,20 +2,19 @@
 
 # segue
 
-## Todo (5)
+## Todo (4)
 
 - [Show clock and backtiming](show-clock-and-backtiming.toml) — priority: medium · tags: `timing`, `tui` · 🔒 blocked by: Playlist view
 - [Scheduled events and automation](scheduled-events-and-automation.toml) — priority: low · tags: `automation`, `timing` · 🔒 blocked by: Show clock and backtiming
 - [As-run log](as-run-log.toml) — priority: low · tags: `reporting`
 - [Rewrite in Rust](rewrite-in-rust.toml) — priority: low · tags: `rust`
-- [Set up a collection by being asked](set-up-a-collection-by-being-asked.toml) — priority: high · tags: `library`
 
 ## In Progress (2)
 
 - [Playlist view](playlist-view.toml) — owner: claudia · priority: high · tags: `playlist`, `tui`
 - [Cue points](cue-points.toml) — owner: claudia · priority: high · tags: `timing`
 
-## Done (6)
+## Done (7)
 
 - [Cart wall](cart-wall.toml) — owner: claudia · priority: medium · tags: `carts`, `tui`
 - [Talk-over ducking](talk-over-ducking.toml) — owner: claudia · priority: medium · tags: `audio`
@@ -23,6 +22,7 @@
 - [Player daemon](player-daemon.toml) — priority: high · tags: `daemon`, `tui`
 - [Album covers](album-covers.toml) — owner: claudia · priority: medium · tags: `library`
 - [Audio quality](audio-quality.toml) — owner: claudia · priority: medium · tags: `audio`, `library`
+- [Set up a collection by being asked](set-up-a-collection-by-being-asked.toml) — priority: high · tags: `library`
 
 ## Blocked (0)
 

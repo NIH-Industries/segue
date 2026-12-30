@@ -1,5 +1,5 @@
 name = "Set up a collection by being asked"
-status = "todo"
+status = "done"
 description = """
 segue setup, for people happy in a terminal. It makes the bucket and its keys through Backblaze's own api, uploads what can be played first, and listens to it last.
 
@@ -9,6 +9,6 @@ segue setup, for people happy in a terminal. It makes the bucket and its keys th
 
 - Tried with a real Backblaze account on 2026-12-31, and released as 0.4.0"""
 created_at = "2026-12-30T23:13:39.685214Z"
-updated_at = "2026-12-30T23:33:43.110019Z"
+updated_at = "2026-12-30T23:35:36.304982Z"
 tags = ["library"]
 priority = "high"

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "fileutils"
 require "yaml"
 require_relative "backblaze"
 require_relative "paths"
@@ -11,12 +12,14 @@ module Segue
   class Bucket
     REMOTE = "segueb2"
 
-    attr_reader :name, :uploading, :playing
+    attr_reader :name, :uploading, :playing, :made
+    alias made? made
 
     def self.load
       saved = YAML.load_file(Segue::Paths.bucket)
       new(saved[:name], Segue::Backblaze::Key.new(*saved[:uploading]),
-          saved[:playing] && Segue::Backblaze::Key.new(*saved[:playing]))
+          saved[:playing] && Segue::Backblaze::Key.new(*saved[:playing]),
+          made: saved.fetch(:made) { !saved[:playing].nil? })
     rescue Errno::ENOENT
       nil
     end
@@ -26,19 +29,25 @@ module Segue
       load&.environment || {}
     end
 
-    def initialize(name, uploading, playing = nil)
+    def initialize(name, uploading, playing = nil, made: false)
       @name = name
       @uploading = uploading
       @playing = playing
+      # Rather than one that was already there, with who knows what in it.
+      @made = made
     end
 
     def save
       path = Segue::Paths.bucket
       File.open(path, File::WRONLY | File::CREAT | File::TRUNC, 0o600) do |file|
         file.chmod 0o600
-        file.write({ name: name, uploading: uploading.to_a, playing: playing&.to_a }.to_yaml)
+        file.write({ name: name, uploading: uploading.to_a, playing: playing&.to_a, made: made }.to_yaml)
       end
       self
+    end
+
+    def self.forget
+      FileUtils.rm_f Segue::Paths.bucket
     end
 
     def remote

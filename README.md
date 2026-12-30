@@ -80,10 +80,17 @@ made from another shell show up in the player straight away.
 what it doesn't know. It scans, uploads and publishes first, so there's something to play, and then offers to find covers and
 listen to every track. Run it again after being stopped, or with more music.
 
-Given a Backblaze master key, it makes a private bucket and two keys that reach only that: one to upload with, and a
-read-only one for the app. Those are kept in `~/.segue/bucket.yml`, which only you can read, and the master key isn't kept.
-Files deleted from that bucket can be got back for 30 days. If `segue sync` or `segue publish` has already been told where
-to send things, it uses that instead.
+It says what it will do in Backblaze first. Given a master key, it makes a private bucket and two keys that reach only that:
+one to upload with, and a read-only one for the app, which it shows as a code to scan. Those are kept in
+`~/.segue/bucket.yml`, which only you can read, and the master key isn't kept. Files deleted from that bucket can be got back
+for 30 days. Say no, and it tells you how to make the bucket and keys yourself, then checks that they do no more than they
+should. If `segue sync` or `segue publish` has already been told where to send things, it uses that instead.
+
+The code is a link, `segue://source?kind=backblaze&id=<key ID>&key=<application key>`, with both values percent encoded. An
+app that opens one should ask before using it, since any web page can have a link in it.
+
+`segue setup undo` empties the bucket that setup made, old versions and all, so that Backblaze will let it be deleted, and
+forgets the keys. It won't empty a bucket that was there before setup was.
 
 ### Indexing a collection
 

@@ -12,6 +12,7 @@ module Segue
 
     API = "https://api.backblazeb2.com"
     PRIVATE = "allPrivate"
+    PAGE = 1000
     # Everything a sync does, and nothing to do with any other bucket.
     UPLOADING = %w[listBuckets readBuckets listFiles readFiles writeFiles deleteFiles].freeze
     PLAYING = %w[listBuckets listFiles readFiles].freeze
@@ -46,17 +47,27 @@ module Segue
       allows?(%w[listBuckets listFiles readFiles writeFiles])
     end
 
+    def plays?
+      allows?(PLAYING)
+    end
+
+    def writes?
+      @storage["capabilities"].to_a.any? { |capability| capability.start_with?("write", "delete") }
+    end
+
     # The name of the only bucket it's for, if there is only one.
     def only_bucket
       @storage["bucketName"]
     end
 
-    # The bucket's id. One of the account's own is used again, so that being
-    # stopped part way doesn't matter, but never one that anyone can read.
+    # The bucket's id, and whether it was made just now. One of the account's own
+    # is used again, so that being stopped part way doesn't matter, but never
+    # one that anyone can read.
     def bucket(name)
-      found = find(name) || post("b2_create_bucket", bucketName: name, bucketType: PRIVATE,
-                                                     lifecycleRules: KEEP_DELETED)
-      return found["bucketId"] if found["bucketType"] == PRIVATE
+      existing = find(name)
+      found = existing || post("b2_create_bucket", bucketName: name, bucketType: PRIVATE,
+                                                   lifecycleRules: KEEP_DELETED)
+      return [found["bucketId"], existing.nil?] if found["bucketType"] == PRIVATE
 
       raise Failure, "#{name} is public, so anyone could copy your music - make it private on Backblaze's site first"
     end
@@ -64,6 +75,24 @@ module Segue
     def make_key(name, bucket_id, capabilities)
       made = post("b2_create_key", keyName: name, bucketId: bucket_id, capabilities: capabilities)
       Key.new(made["applicationKeyId"], made["applicationKey"])
+    end
+
+    # Everything in the only bucket it's for, with the versions Backblaze keeps
+    # of what was deleted or replaced, which don't show but do count.
+    def versions
+      found = []
+      from = {}
+      loop do
+        page = post("b2_list_file_versions", bucketId: @storage["bucketId"], maxFileCount: PAGE, **from)
+        found.concat(page["files"])
+        return found unless page["nextFileName"]
+
+        from = { startFileName: page["nextFileName"], startFileId: page["nextFileId"] }
+      end
+    end
+
+    def delete(version)
+      post("b2_delete_file_version", fileName: version["fileName"], fileId: version["fileId"])
     end
 
     private

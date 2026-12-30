@@ -32,5 +32,7 @@ Gem::Specification.new do |spec|
   # The library index - a search has to be a query rather than a whole-file parse
   # No longer a default gem as of ruby 4.0 - the scrobbler parses last.fm's xml
   spec.add_dependency "rexml"
+  # The code for a phone to scan, at the end of segue setup
+  spec.add_dependency "rqrcode_core"
   spec.add_dependency "sqlite3"
 end

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+## 0.5.0 - 2026-12-31
+
+- `segue setup` shows a code for a phone to scan, and can open the app on this Mac, so there's no key to type
+- `segue setup undo` empties the bucket that setup made, so it can be deleted, and forgets it
+- `segue setup` says what it will do in Backblaze first, and can be given a bucket and keys made by hand instead of a
+  master key
+- `segue setup` says how long listening should take, and gets on with it when there are only a few tracks
+
 ## 0.4.0 - 2026-12-31
 
 - `segue setup` gets a collection to the Segue app, making a private Backblaze bucket and the keys to it
