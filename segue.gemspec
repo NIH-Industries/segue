@@ -17,8 +17,8 @@ Gem::Specification.new do |spec|
     "rubygems_mfa_required" => "true"
   }
 
-  # Only what a player needs: not the specs, the task board or the CI setup.
-  development_only = %r{\A(?:(?:bin|test|spec|features)/|\.(?:git|github|jj|cards|travis|circleci)|appveyor)}
+  # Only what a player needs: not the specs, the guide, the task board or the CI setup.
+  development_only = %r{\A(?:(?:bin|test|spec|features|docs)/|\.(?:git|github|jj|cards|travis|circleci)|appveyor)}
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
     `git ls-files -z`.split("\x0").reject do |f|
       (f == File.basename(__FILE__)) || f.match(development_only)

@@ -12,8 +12,12 @@ One binary to install with brew, rather than a gem that needs the right Ruby and
 
 - Decided 2026-12-30: for people happy in a terminal first, and everyone eventually. So only what prepares a collection to begin with, as a library with a thin command line on top, which the Mac app can use later. The player and carts stay in Ruby
 - segue setup: asks where the music is, checks the bucket, scans, uploads, and shows a code for the app to scan. Playable first, with the analysing after
-- Reading audio and uploading without ffmpeg or rclone would leave one thing to install, and the Mac app can't use them anyway"""
+- Reading audio and uploading without ffmpeg or rclone would leave one thing to install, and the Mac app can't use them anyway
+
+
+- With a formula, Homebrew brings its own Ruby and nobody has to think about one. So what Rust adds is a smaller, quicker install, somewhere other than a Mac with Homebrew, and code the Mac app can use
+- ffmpeg can stay to begin with, as Homebrew brings that too. Only the Mac app has to do without it"""
 created_at = "2026-12-30T13:41:03.637421Z"
-updated_at = "2026-12-30T13:45:05.421336Z"
+updated_at = "2026-12-30T13:51:12.441725Z"
 tags = ["rust"]
 priority = "low"

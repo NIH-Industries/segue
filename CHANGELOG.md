@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.3.0 - 2026-12-30
+
 - `segue covers` collects a small cover for every album in the library
 - `segue quality` measures how good each track really sounds, seeing through low bitrate files that were encoded again
   at a higher one, and `segue search` shows it

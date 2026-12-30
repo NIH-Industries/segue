@@ -18,6 +18,15 @@ only where VLC happens to be installed in `/Applications`.
 
 ## Installation
 
+To get a collection ready for the [Segue app](https://github.com/NIH-Industries/segue-apple), follow
+[Play your own music](https://nih-industries.github.io/segue/). On a Mac, this installs segue with the ruby, ffmpeg and
+rclone it needs, leaving only mpv for playing music in the terminal:
+
+    brew trust nih-industries/tap
+    brew install nih-industries/tap/segue
+
+Or put it together yourself:
+
 `brew install mpv` (or your platform's equivalent) - segue looks for `mpv` on your `PATH`, and needs 0.38 or later.
 
 `brew install ffmpeg` is required by the `queue` command for extracting tags to place in the queue, and by
