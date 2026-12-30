@@ -9,4 +9,11 @@ require "rubocop/rake_task"
 
 RuboCop::RakeTask.new
 
+desc "Write out the examples that the apps test their playing rules against"
+task :rules do
+  $LOAD_PATH.unshift(File.expand_path("lib", __dir__))
+  require_relative "spec/support/playing_rules"
+  File.write(PlayingRules::FILE, PlayingRules.to_json)
+end
+
 task default: %i[spec rubocop]
