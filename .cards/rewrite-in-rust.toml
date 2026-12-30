@@ -16,8 +16,11 @@ One binary to install with brew, rather than a gem that needs the right Ruby and
 
 
 - With a formula, Homebrew brings its own Ruby and nobody has to think about one. So what Rust adds is a smaller, quicker install, somewhere other than a Mac with Homebrew, and code the Mac app can use
-- ffmpeg can stay to begin with, as Homebrew brings that too. Only the Mac app has to do without it"""
+- ffmpeg can stay to begin with, as Homebrew brings that too. Only the Mac app has to do without it
+
+
+- Shelved 2026-12-31: with Homebrew bringing Ruby, and segue setup in Ruby, there's little to gain until the Mac app wants to prepare a collection by itself"""
 created_at = "2026-12-30T13:41:03.637421Z"
-updated_at = "2026-12-30T13:51:12.441725Z"
+updated_at = "2026-12-30T23:13:39.691468Z"
 tags = ["rust"]
 priority = "low"

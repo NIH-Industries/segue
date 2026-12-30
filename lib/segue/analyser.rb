@@ -20,6 +20,7 @@ module Segue
     # 3: loudness is measured too.
     VERSION = 3
     PROGRESS_SECONDS = 10
+    SHOWN = 20
 
     # Every track not yet listened to, or just the ids given, listened to
     # again whatever was found last time.
@@ -49,7 +50,7 @@ module Segue
       tracks.length.times { record(*results.pop) }
     ensure
       @threads&.each(&:kill)
-      report if @started
+      finish if @started
     end
 
     private
@@ -57,6 +58,7 @@ module Segue
     def start(total)
       @total = total
       @done = @marked = @measured = @missing = @failed = 0
+      @damaged = {}
       @started = @reported = Time.now
     end
 
@@ -110,7 +112,7 @@ module Segue
       heard = Segue::Analysis.listen(path)
       return :missing if heard[:levels].empty? && !File.file?(path)
 
-      [Segue::Analysis.cues(heard[:levels]), heard[:loudness]]
+      [Segue::Analysis.cues(heard[:levels]), heard[:loudness], heard[:damage]]
     end
 
     def record(track, heard)
@@ -120,7 +122,8 @@ module Segue
       elsif heard == :failed
         @failed += 1
       else
-        marks, loudness = heard
+        marks, loudness, damage = heard
+        @damaged[track[:key]] = damage if damage
         @library.record_analysis(track, marks, VERSION, loudness: loudness)
         @marked += 1 unless marks.empty?
         @measured += 1 if loudness
@@ -138,6 +141,15 @@ module Segue
       line += ", #{@failed} failed" if @failed.positive?
       line += ", about #{eta(rate)} to go" if rate.positive? && @done < @total
       @out.puts line
+    end
+
+    def finish
+      report
+      return if @damaged.empty?
+
+      @out.puts "#{@damaged.length} may be damaged, so are worth a listen:"
+      @damaged.sort.first(SHOWN).each { |key, damage| @out.puts "  #{key} (#{damage})" }
+      @out.puts "  and #{@damaged.length - SHOWN} more" if @damaged.length > SHOWN
     end
 
     def eta(rate)

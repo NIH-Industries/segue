@@ -49,49 +49,34 @@ about US$7 a month for each terabyte <small>(December 2026)</small></li>
 </ul>
 <p>We currently suggest Backblaze because it's cheap, and a key is all the app needs to find your music. You're not tied to it. This is music you own,
 in ordinary files, so if somewhere better comes along, copy it there and tell the app. <a href="#elsewhere">Other places work too</a>.</p>
-<p>It takes about twenty minutes, and then however long your music takes to upload. That's about eleven hours for 100 GB at 20 megabits a second.</p>
+<p>It also leaves you with <a href="#backup">another copy of your collection</a>, away from home, which is worth having whatever you play it with.</p>
+<p>It takes about ten minutes, and then however long your music takes to upload. That's about eleven hours for 100 GB at 20 megabits a second.</p>
 
 <h2>1. Install segue</h2>
 <pre><code>brew trust nih-industries/tap
 brew install nih-industries/tap/segue</code></pre>
 <p>This is the tool that gets a collection ready. It isn't the app.</p>
 
-<h2>2. Make somewhere to keep it</h2>
-<p>On Backblaze's site, create a bucket. Where it asks if files in the bucket are private or public, choose <strong>Private</strong>. Use it for nothing but your music.</p>
-<p>Then add two application keys, and limit both to that bucket:</p>
-<table>
-<tr><th>Key</th><th>Type of access</th><th>Where it goes</th></tr>
-<tr><td>One for the computer</td><td>Read and Write</td><td>Only ever on the computer, for uploading</td></tr>
-<tr><td>One for the app</td><td>Read Only</td><td>In the app. If you lose your phone, delete this key</td></tr>
-</table>
-<p>Each is a key ID and an application key. Backblaze shows the application key only once, so put both somewhere safe, such as a password manager.</p>
+<h2>2. Get a key from Backblaze</h2>
+<p>Sign in to Backblaze and find <a href="https://secure.backblaze.com/app_keys.htm">Application Keys</a>. Generate a new <strong>master application key</strong>, and keep the page open,
+as it's only shown once.</p>
+<p>segue uses it once, to make a private bucket for your music and two lesser keys that reach nothing else. It doesn't keep it. If something else already uses
+your master key, making a new one stops that working.</p>
 
-<div class="warn"><p><strong>Don't make the bucket public,</strong> or put your collection on any website that doesn't ask for a password. Anyone could
-copy it, and sharing music you don't have the rights to is likely to be against the law. The app checks, and warns you if anyone could.</p></div>
+<h2>3. Run setup</h2>
+<pre><code>segue setup</code></pre>
+<p>It asks which folder your music is in and for that key, and tells you how much there is before it uploads any of it. Use a folder with only music in it,
+as everything there is uploaded.</p>
+<p>Uploading is the slow part. If it's interrupted, run <code>segue setup</code> again and it carries on.</p>
 
-<h3>Tell the computer about it</h3>
-<p>segue uploads with rclone, which was installed along with it. Run <code>rclone config</code> and answer:</p>
-<ol>
-<li><code>n</code>, for a new remote</li>
-<li><code>b2</code> for its name, and <code>b2</code> again for the storage</li>
-<li>the <strong>computer's</strong> key ID for the account, and its application key for the key</li>
-<li>return for everything else, <code>y</code> to keep it, and <code>q</code> to quit</li>
-</ol>
-<p>To see if it worked, use your bucket's name here and everywhere below. No news is good news, as there's nothing in it yet:</p>
-<pre><code>rclone ls b2:your-bucket</code></pre>
-
-<h2>3. Send your music</h2>
-<pre><code>segue scan ~/Music/collection
-segue sync b2:your-bucket
-segue publish</code></pre>
-<p>The first reads what every track is, the second uploads them all, and the third tells the app what's there.</p>
-<p>Upload is the slow one. If it's interrupted, run it again and it carries on.</p>
-<div class="warn"><p><strong><code>sync</code> makes the bucket match your folder.</strong> Anything in the bucket that isn't in the folder is deleted. It lists what would
-go, and asks first.</p></div>
+<div class="warn"><p><strong>Keep your music private.</strong> The bucket that setup makes is. Don't make it public, or put your collection on any website that doesn't ask for a
+password. Anyone could copy it, and sharing music you don't have the rights to is likely to be against the law. The app checks, and warns you if anyone could.</p></div>
 
 <h2>4. Tell the app</h2>
-<p>In the app's settings, change the source to <strong>Backblaze B2</strong>, enter the <strong>app's</strong> read-only key, then choose <strong>Check and save</strong>.</p>
-<p>That's it. Everything you have is there to search and play. The rest of this can wait, but it's worth doing.</p>
+<p>Once it's uploaded, setup shows a key for the app, which can play your music but not change it. In the app's settings, change the source to
+<strong>Backblaze B2</strong>, enter that key, then choose <strong>Check and save</strong>.</p>
+<p>That's it. Everything you have is there to search and play. Run <code>segue setup</code> again to see the key again. If you lose your phone, delete the key called
+<code>segue-app</code> on Backblaze's site.</p>
 
 <h2>5. Make it sound better</h2>
 <p>So far Segue knows what your tracks are called, but not what they sound like. So it treats them all alike: it starts the next one five seconds before
@@ -121,27 +106,26 @@ the end, at whatever volume it was made. Let it listen to them first and it does
 <p>In the first the band is about 16 dB louder than the piano. In the second it's less than 2.</p>
 
 <h3>Have it listen to yours</h3>
-<pre><code>segue covers
-segue analyse
-segue quality
-segue publish</code></pre>
-<p>In order, these find the album covers, work out where each track starts and ends and how loud it is, measure how good each one really sounds, whatever
-it claims, and tell the app.</p>
-<p><code>analyse</code> plays every track through from start to finish, only much faster. That can be minutes for a few albums, or hours for a big collection on an
-external drive. Stop it with ctrl-c whenever you like, and it carries on from there next time. You can go on listening meanwhile, and run
-<code>segue publish</code> as often as you like to send what it's found so far.</p>
+<p>Setup offers to do this once your music is uploaded, and finds the album covers too. It plays every track through from start to finish, only much faster. That can be minutes
+for a few albums, or hours for a big collection on an external drive.</p>
+<p>You can go on playing music meanwhile. Stop it with ctrl-c whenever you like: it sends what it's found so far, and <code>segue setup</code> carries on from there.</p>
 
 <h2>When you get more music</h2>
-<p>Put it in the folder, then:</p>
-<pre><code>segue scan && segue sync && segue publish
-segue covers && segue analyse
-segue quality && segue publish</code></pre>
-<p>It remembers the folder and the bucket, and only looks at what's new. You can start listening after the first line.</p>
+<p>Put it in the folder and run <code>segue setup</code> again. It remembers everything you told it, and only looks at what's new.</p>
+<div class="warn"><p><strong>The bucket is kept the same as your folder.</strong> If you've taken something out of the folder, setup lists what would be deleted from the bucket, and asks first.</p></div>
+
+<h2 id="backup">It's a backup too</h2>
+<p>Drives fail, and a collection that took years to put together is hard to replace. You want more than one copy of it, with at least one somewhere other than home.
+This gives you that one: your files are in the bucket just as they are in your folder, and you can download them again from Backblaze's site.</p>
+<p>segue looks after that copy. Before a track that's changed replaces the one in the bucket, it listens to it, and if it seems damaged it asks you first. That's
+often the first sign of a failing drive. When it listens to everything else, it tells you about any that seem damaged there too.</p>
+<p>Still, don't let it be the only backup. It follows your folder, so what you delete there goes from the bucket as well, once you've agreed to it, and a track you've
+changed by mistake replaces the old one. A bucket that setup made keeps what was deleted or replaced for 30 days. A copy on another drive, kept in a drawer, covers the rest.</p>
 
 <h2>If it doesn't work</h2>
 <table>
 <tr><th>The app says</th><th>What to do</th></tr>
-<tr><td>There's no library there yet</td><td>Run <code>segue publish</code>, and check it says it uploaded to your bucket</td></tr>
+<tr><td>There's no library there yet</td><td>Run <code>segue setup</code> again, and let it finish uploading</td></tr>
 <tr><td>That key or password wasn't accepted</td><td>Copy the key again. The key ID and the application key are easy to swap</td></tr>
 <tr><td>That key can reach more than one bucket</td><td>Make another key, limited to the one your music is in</td></tr>
 <tr><td>Anyone can play and copy this music</td><td>Your bucket is public. Change it to private in its settings on Backblaze's site, then check again</td></tr>
@@ -149,8 +133,10 @@ segue quality && segue publish</code></pre>
 
 <h2 id="elsewhere">Other places to keep it</h2>
 <p>Backblaze is only a suggestion. The app can also play from Amazon S3 and anything that works like it, such as Cloudflare R2, Wasabi or MinIO, and from a web server
-or WebDAV that asks for a password. <code>segue sync</code> uploads to <a href="https://rclone.org/overview/">anywhere rclone can</a>: set it up there under another name, and use that
-in place of <code>b2:your-bucket</code>.</p>
+or WebDAV that asks for a password. segue uploads with rclone, which can reach <a href="https://rclone.org/overview/">nearly anywhere</a>. Run <code>rclone config</code> to tell it about the place, then
+give segue the name you chose and the bucket. After that, <code>segue setup</code> uses it instead of Backblaze:</p>
+<pre><code>segue scan ~/Music/collection
+segue sync name:bucket</code></pre>
 
 <footer>
 <p>Made by NIH Industries. The code is on GitHub: <a href="https://github.com/NIH-Industries/segue">segue</a> and <a href="https://github.com/NIH-Industries/segue-apple">the app</a>.</p>

@@ -2,8 +2,10 @@
 
 require "json"
 require "open3"
+require_relative "bucket"
 require_relative "library"
 require_relative "preferences"
+require_relative "replacements"
 
 module Segue
   # Makes a bucket match the collection, deletions and all - so the danger is
@@ -12,7 +14,8 @@ module Segue
   # one where it was mounted, and either stops this before it starts.
   #
   # What would be deleted is worked out first and has to be agreed to, and no
-  # more than that can go even if the drive disappears part way through.
+  # more than that can go even if the drive disappears part way through. A
+  # damaged track doesn't replace a good one without being agreed to either.
   class Syncer
     class Failure < StandardError; end
 
@@ -29,7 +32,7 @@ module Segue
       preferences = Segue::Preferences.new
       preferences[:publish] = remote if remote
       new.sync(preferences[:publish])
-    rescue Failure => e
+    rescue Failure, Replacements::Failure => e
       abort e.message
     end
 
@@ -39,17 +42,24 @@ module Segue
       @input = input
     end
 
+    # Gives back where it went, unless what it would delete wasn't agreed to.
     def sync(remote)
       raise Failure, "say where to: segue sync b2:my-music" unless remote
 
       root = check(@library.root)
-      deletions = deletions(root, remote)
-      return @out.puts("nothing was changed") unless agreed?(deletions)
+      copies, deletions = plan(root, remote)
+      unless agreed?(deletions)
+        @out.puts "nothing was changed"
+        return
+      end
 
-      done = system("rclone", "sync", root, remote, *OPTIONS, "--max-delete", deletions.length.to_s, "--progress")
+      kept = kept(Segue::Replacements.new(root, remote, out: @out).damaged(copies))
+      done = system(Segue::Bucket.environment, "rclone", "sync", root, remote, *OPTIONS, *kept,
+                    "--max-delete", deletions.length.to_s, "--progress")
       raise Failure, "rclone didn't finish - run it again to carry on" unless done
 
-      @out.puts "#{remote} matches #{root}"
+      @out.puts "#{remote} matches #{root}#{", but for the damaged tracks" if kept.any?}"
+      remote
     end
 
     private
@@ -68,18 +78,39 @@ module Segue
                      "if you meant to clear out that much, run segue scan first"
     end
 
-    def deletions(root, remote)
-      _, log, status = Open3.capture3("rclone", "sync", root, remote, *OPTIONS, "--dry-run", "--use-json-log")
+    # What would be copied, and what would be deleted.
+    def plan(root, remote)
+      _, log, status = Open3.capture3(Segue::Bucket.environment, "rclone", "sync", root, remote, *OPTIONS,
+                                      "--dry-run", "--use-json-log")
       raise Failure, "rclone couldn't compare them: #{log.lines.last}" unless status.success?
 
+      skipped = skipped(log)
+      %w[copy delete].map { |action| skipped.filter_map { |what, object| object if what == action } }
+    rescue Errno::ENOENT
+      raise Failure, "syncing needs rclone"
+    end
+
+    # What rclone would have done, and to what.
+    def skipped(log)
       log.lines.filter_map do |line|
-        entry = JSON.parse(line)
-        entry["object"] if entry["skipped"] == "delete"
+        JSON.parse(line).values_at("skipped", "object")
       rescue JSON::ParserError
         nil
       end
-    rescue Errno::ENOENT
-      raise Failure, "syncing needs rclone"
+    end
+
+    # Has rclone leave the bucket's copies of damaged tracks alone, unless told not to.
+    def kept(damaged)
+      return [] if damaged.empty?
+
+      @out.puts "changed since they were uploaded, and may be damaged:"
+      damaged.first(SHOWN).each { |name, damage| @out.puts "  #{name} (#{damage})" }
+      @out.puts "  and #{damaged.length - SHOWN} more" if damaged.length > SHOWN
+      @out.print "replace the copies in the bucket with these? [y/N] "
+      return [] if @input.gets.to_s.strip.casecmp?("y")
+
+      @out.puts "keeping the copies in the bucket"
+      damaged.keys.flat_map { |name| ["--exclude", "/#{name.gsub(/[\\*?\[\]{}]/) { |special| "\\#{special}" }}"] }
     end
 
     def agreed?(deletions)

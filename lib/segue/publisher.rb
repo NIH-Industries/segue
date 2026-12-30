@@ -7,6 +7,7 @@ require "sqlite3"
 require "time"
 require "tmpdir"
 require "zlib"
+require_relative "bucket"
 require_relative "library"
 require_relative "paths"
 require_relative "preferences"
@@ -117,7 +118,7 @@ module Segue
     end
 
     def rclone(*arguments)
-      return if system("rclone", *arguments)
+      return if system(Segue::Bucket.environment, "rclone", *arguments)
 
       raise Failure, "rclone couldn't #{arguments.first} to #{arguments[2]}"
     rescue Errno::ENOENT

@@ -43,6 +43,13 @@ RSpec.describe Segue::Syncer, :sandboxed do
     expect(out.string).not_to include("delete")
   end
 
+  it "makes somewhere that isn't there yet" do
+    FileUtils.rmdir @bucket
+    sync
+
+    expect(bucket.length).to eq(10)
+  end
+
   it "deletes what has been cleared out once that is agreed to" do
     sync
     FileUtils.rm File.join(@root, "a/3.mp3")
@@ -69,5 +76,42 @@ RSpec.describe Segue::Syncer, :sandboxed do
     library.sweep(2)
 
     expect { sync("y\n") }.to raise_error(described_class::Failure, /nothing has been scanned/)
+  end
+
+  context "with a track that has changed" do
+    let(:name) { "a/song [1] {live}.mp3" }
+    let(:path) { File.join(@root, name) }
+    let(:uploaded) { File.binread(File.join(@bucket, name)) }
+
+    before do
+      make(4)
+      sync
+      @good = File.binread(path)
+    end
+
+    def make(seconds)
+      system("ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "sine=duration=#{seconds}", path, exception: true)
+    end
+
+    it "replaces the bucket's copy without asking when it's sound" do
+      make(5)
+      sync
+
+      expect(uploaded).to eq(File.binread(path))
+      expect(out.string).to include("checking 1 changed tracks")
+      expect(out.string).not_to include("damaged")
+    end
+
+    it "keeps the bucket's copy when the track has been damaged, unless told to replace it" do
+      File.binwrite(path, @good[0, @good.length / 3])
+      add("a/new.mp3")
+      sync
+      expect(File.binread(File.join(@bucket, name))).to eq(@good)
+      expect(bucket).to include("a/new.mp3")
+      expect(out.string).to include("#{name} (stops at 00:0", "keeping the copies")
+
+      sync("y\n")
+      expect(uploaded).to eq(File.binread(path))
+    end
   end
 end

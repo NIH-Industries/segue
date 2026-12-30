@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 0.4.0 - 2026-12-31
+
+- `segue setup` gets a collection to the Segue app, making a private Backblaze bucket and the keys to it
+- `segue sync` listens to tracks that have changed before it replaces the bucket's copies, and asks about any that seem
+  damaged
+- `segue analyse` says which tracks may be damaged
 - Finds a cover beside a track whatever the case of its name, on Linux too
 
 ## 0.3.0 - 2026-12-30

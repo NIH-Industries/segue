@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "open3"
+require_relative "damage"
 
 module Segue
   # Listens to a track - decodes the whole of it, which is what makes this
@@ -46,6 +47,9 @@ module Segue
     # oversamples, which made the whole listen about four times slower.
     GRAPH = "[0:a]asplit[curve][r128];[curve]#{FILTER}[levels];[r128]ebur128=peak=sample[loudness]".freeze
 
+    # How serious ffmpeg says a line is, which it puts in front of what it says.
+    LEVEL = /\[(?:info|warning|error|fatal|verbose)\] /
+
     # Quieter than this is ebur128 finding nothing to measure - silence.
     LOUDNESS_FLOOR = -70.0
 
@@ -56,12 +60,16 @@ module Segue
 
     # The level curve, and the integrated loudness (LUFS) and sample peak
     # (dBFS) of the whole track - loudness is nil when there was nothing to
-    # measure.
+    # measure. Damage is whatever seems wrong with the file, if anything.
     def listen(location)
-      command = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-i", location, "-filter_complex", GRAPH,
+      command = ["ffmpeg", "-nostdin", "-hide_banner", "-nostats", "-v", "level+info",
+                 "-i", location, "-filter_complex", GRAPH,
                  "-map", "[levels]", "-f", "null", "-", "-map", "[loudness]", "-f", "null", "-"]
       out, err, = Open3.capture3(*command)
-      { levels: parse(text(out)), loudness: loudness(text(err)) }
+      levels = parse(text(out))
+      log = text(err)
+      heard = levels.empty? ? 0.0 : levels.last.first + WINDOW
+      { levels: levels, loudness: loudness(log.gsub(LEVEL, "")), damage: Segue::Damage.found(log, heard) }
     end
 
     # ffmpeg echoes a file's tags as they are, and older ones are often in

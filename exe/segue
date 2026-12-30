@@ -63,6 +63,8 @@ when "search"
   Segue.search(ARGV)
 when "scrobble"
   Segue.scrobble(ARGV.shift)
+when "setup"
+  Segue::Setup.command
 when "shutdown"
   Segue.shutdown
 when "skip"
@@ -104,6 +106,7 @@ else
   puts "  scan [path]: index the tags of every track under a directory"
   puts "  search words: find indexed tracks by artist, album or title"
   puts "  scrobble on/off: send track information to last.fm (requires an api key)"
+  puts "  setup: get a collection to the Segue app, asking for what it needs"
   puts "  shutdown: stop the player running in the background"
   puts "  skip: skip the current track"
   puts "  stop: stop the player (resume with play)"

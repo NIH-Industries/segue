@@ -74,6 +74,17 @@ Pick a track with 'j' and 'k' (or the arrow keys), move it up or down the runnin
 take it out with 'x'. The positions shown are the same ones `segue remove` and `segue swap` take, and changes
 made from another shell show up in the player straight away.
 
+### Getting a collection to the app
+
+`segue setup` does all of what follows that the [Segue app](https://github.com/NIH-Industries/segue-apple) needs, asking for
+what it doesn't know. It scans, uploads and publishes first, so there's something to play, and then offers to find covers and
+listen to every track. Run it again after being stopped, or with more music.
+
+Given a Backblaze master key, it makes a private bucket and two keys that reach only that: one to upload with, and a
+read-only one for the app. Those are kept in `~/.segue/bucket.yml`, which only you can read, and the master key isn't kept.
+Files deleted from that bucket can be got back for 30 days. If `segue sync` or `segue publish` has already been told where
+to send things, it uses that instead.
+
 ### Indexing a collection
 
 `segue scan /Volumes/music` walks a directory, reads the tags out of every audio file below it and records them
@@ -184,6 +195,10 @@ again to carry on.
 
 `segue sync b2:my-music` makes a bucket match the collection with rclone, and remembers where for next time. That
 includes deleting what is no longer on the drive, so it lists what would go and asks first.
+
+A track that has changed since it was uploaded is decoded from end to end before it replaces the bucket's copy. If it's cut
+short or has parts that can't be read, that may be the only good copy left, so it's kept unless you say otherwise. New
+tracks aren't held up by this: `segue analyse` says which may be damaged when it gets to them.
 
 It won't run at all when the drive isn't connected: the directory has to be there, and so do most of the tracks in the
 index. After clearing out a lot at once, run `segue scan` first so the index knows.
@@ -342,6 +357,9 @@ You can also run `bin/console` for an interactive prompt that will allow you to 
 
 The mpv IPC client is covered by specs that talk to a fake mpv over a unix socket, so the test suite does not
 require mpv to be installed.
+
+The apps have the rules for cues, fades and loudness in their own languages, and test them against segue's answers in
+`spec/fixtures/playing-rules.json`. When a rule changes, run `rake rules` and copy that file to the apps.
 
 To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update
 the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for

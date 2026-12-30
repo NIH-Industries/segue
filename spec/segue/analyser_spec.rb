@@ -30,6 +30,16 @@ RSpec.describe Segue::Analyser, :sandboxed do
     expect(library.cue_sources("a.mp3")).to include(include(name: :cue_in, source: "detected"))
   end
 
+  it "says which tracks may be damaged" do
+    track("a.mp3")
+    track("b.mp3")
+    path = File.join(root, "b.mp3")
+    File.binwrite(path, File.binread(path)[0, File.size(path) / 3])
+    analyser.run
+
+    expect(output.string).to include("1 may be damaged", "  b.mp3 (stops at")
+  end
+
   it "leaves alone tracks it has already listened to" do
     track("a.mp3")
     analyser.run
