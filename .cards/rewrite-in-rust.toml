@@ -7,8 +7,13 @@ One binary to install with brew, rather than a gem that needs the right Ruby and
 - What it publishes has to stay the same: .segue/manifest.json version 1, the library as bare deflate, the covers as they are
 - It should open the library.db there is, with the cues set by hand still in it
 - Worth fixing on the way: scanning another folder drops every track from the last one, and publish sends all of the library. The demo needs a SEGUE_HOME of its own because of it
-- Decide whether to start with what a collection needs (scan, analyse, covers, quality, publish, sync), and leave the player and carts until later"""
+- Decide whether to start with what a collection needs (scan, analyse, covers, quality, publish, sync), and leave the player and carts until later
+
+
+- Decided 2026-12-30: for people happy in a terminal first, and everyone eventually. So only what prepares a collection to begin with, as a library with a thin command line on top, which the Mac app can use later. The player and carts stay in Ruby
+- segue setup: asks where the music is, checks the bucket, scans, uploads, and shows a code for the app to scan. Playable first, with the analysing after
+- Reading audio and uploading without ffmpeg or rclone would leave one thing to install, and the Mac app can't use them anyway"""
 created_at = "2026-12-30T13:41:03.637421Z"
-updated_at = "2026-12-30T13:41:03.637421Z"
+updated_at = "2026-12-30T13:45:05.421336Z"
 tags = ["rust"]
 priority = "low"
