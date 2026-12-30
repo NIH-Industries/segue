@@ -118,13 +118,16 @@ module Segue
       return nil unless Segue::Source.local?(location)
 
       directory = File.dirname(location)
-      SIBLINGS.each do |name|
-        # Globbing from a base keeps brackets and braces in an album name from
-        # being read as pattern syntax.
-        match = Dir.glob("#{name}.{#{EXTENSIONS.join(",")}}", File::FNM_CASEFOLD, base: directory).min
-        return File.join(directory, match) if match
-      end
-      nil
+      # Compared by hand, as a glob only disregards case where the disk does.
+      covers = children(directory).sort.group_by(&:downcase)
+      wanted = SIBLINGS.product(EXTENSIONS.sort).map { |name| name.join(".") }.find { |name| covers.key?(name) }
+      wanted && File.join(directory, covers[wanted].first)
+    end
+
+    def children(directory)
+      Dir.children(directory)
+    rescue SystemCallError
+      []
     end
 
     def cache_path(name)

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Finds a cover beside a track whatever the case of its name, on Linux too
+
 ## 0.3.0 - 2026-12-30
 
 - `segue covers` collects a small cover for every album in the library
