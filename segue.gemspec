@@ -9,7 +9,7 @@ Gem::Specification.new do |spec|
   spec.email = ["mark@ryall.name"]
 
   spec.summary = "Crossfading queue daemon for mpv"
-  spec.homepage = "https://github.com/markryall/segue"
+  spec.homepage = "https://github.com/NIH-Industries/segue"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 3.2.0"
 
