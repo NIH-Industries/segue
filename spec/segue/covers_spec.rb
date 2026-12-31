@@ -66,6 +66,18 @@ RSpec.describe Segue::Covers, :sandboxed do
     expect(out.string).to include("2 of 2 albums have a cover")
   end
 
+  it "forgets a cover that has been taken away, but not one it can't look for" do
+    track("x/1.mp3", album: "one", art: image("red.png", "red"))
+    track("y/1.mp3", album: "two", art: image("blue.png", "blue"))
+    covers.run
+    track("x/1.mp3", album: "one", mtime: 2)
+    File.delete(File.join(@root, "y/1.mp3"))
+    index("y/1.mp3", album: "two", mtime: 2)
+    covers.run
+
+    expect([covers.image("x", "one"), covers.image("y", "two")]).to match([nil, a_kind_of(String)])
+  end
+
   it "looks again only at albums that have changed or have no cover" do
     track("x/1.mp3", album: "one", art: image("red.png", "red"))
     track("y/1.mp3", album: "two")

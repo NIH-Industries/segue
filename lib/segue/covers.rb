@@ -63,7 +63,7 @@ module Segue
       albums = self.albums
       forget(albums)
       due = due(albums)
-      each_found(due) { |album, image| record(album, image) if image }
+      each_found(due) { |album, image| image ? record(album, image) : drop(album) }
       @out.puts "#{count} of #{albums.length} albums have a cover"
     end
 
@@ -122,6 +122,13 @@ module Segue
       end
       beside = Segue::Artwork.sibling(album.samples.first)
       beside && self.class.extract(beside)
+    end
+
+    # Its art was taken away, unless the files couldn't be looked in.
+    def drop(album)
+      return unless album.samples.all? { |path| File.file?(path) }
+
+      @db.execute("DELETE FROM covers WHERE folder = ? AND album = ?", [album.folder, album.name])
     end
 
     def record(album, image)

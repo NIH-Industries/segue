@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Forget an album's cover when it's been taken out of its tracks, rather than keeping the old one
+
 ## 0.6.0 - 2026-12-31
 
 - `segue setup key` makes another key for the app and shows its code, for another device or after losing one
