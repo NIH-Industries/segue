@@ -19,7 +19,24 @@ jobs:
 
       # the specs make their own music and covers with ffmpeg, and sync them with rclone
       - name: Install ffmpeg and rclone
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg rclone libncurses-dev
+        timeout-minutes: 15
+        # Takes seconds, but the server it's given can be slow enough to take half an hour. Only the
+        # downloading is cut short, as it carries on from where it was, and installing mightn't.
+        run: |
+          fetch() {
+            sudo timeout -k 10 60 apt-get update &&
+              sudo timeout -k 10 150 apt-get install -y --download-only $packages
+          }
+          packages="ffmpeg rclone libncurses-dev"
+          for try in 1 2 3 4; do
+            if fetch; then
+              sudo apt-get install -y $packages
+              exit
+            fi
+            echo "::warning::Downloading took too long or failed, on try $try of 4"
+            sleep 5
+          done
+          exit 1
 
       - uses: ruby/setup-ruby@v1
         with:
