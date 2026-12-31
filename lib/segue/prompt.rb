@@ -35,6 +35,15 @@ module Segue
       end
     end
 
+    # Which of these, by number, as its place in the list.
+    def choose(options, default: nil)
+      options.each.with_index(1) { |option, number| @out.puts "  #{number}. #{option}" }
+      loop do
+        number = ask("Number?", default && (default + 1).to_s).to_i
+        return number - 1 if number.between?(1, options.length)
+      end
+    end
+
     def agree?(question, default:)
       @out.print "#{question} #{default ? "[Y/n]" : "[y/N]"} "
       answer = line(@input.gets).downcase

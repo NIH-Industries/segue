@@ -3,16 +3,18 @@
 require "securerandom"
 require_relative "backblaze"
 require_relative "bucket"
+require_relative "sign_in"
 
 module Segue
   # Gets somewhere private to keep a collection, in someone's Backblaze account.
   # Either it's made for them, with a master key that's used for that and not
   # kept, or they make it themselves and give segue the two keys to it.
   class BucketMaker
+    include Segue::SignIn
+
     class Failure < StandardError; end
 
     BUCKETS = "https://secure.backblaze.com/b2_buckets.htm"
-    KEYS = "https://secure.backblaze.com/app_keys.htm"
 
     def initialize(prompt, backblaze)
       @prompt = prompt
@@ -39,9 +41,7 @@ module Segue
     end
 
     def make_it
-      @prompt.say "", "On #{KEYS} generate a new master application key.",
-                  "If something else already uses your master key, a new one will stop it working.", ""
-      account = sign_in
+      account = ask_for_master
       return take_theirs(account) unless account.runs_account?
 
       name, id, made = named_bucket(account)
@@ -72,23 +72,9 @@ module Segue
 
     def steps
       @prompt.say "", "1. On #{BUCKETS} create a bucket, and choose Private for the files in it.",
-                  "2. On #{KEYS} add two application keys, both allowed access to only that bucket:",
+                  "2. On #{KEYS_PAGE} add two application keys, both allowed access to only that bucket:",
                   "   one with Read and Write access for this computer, and one with Read Only access for the app.", "",
                   "First, the Read and Write key.", ""
-    end
-
-    # Asks until there's a key with nothing wrong with it.
-    def checked(account = nil)
-      loop do
-        account ||= sign_in
-        problem = yield account
-        return account unless problem
-
-        @prompt.say "#{problem}."
-        raise Failure, "nothing was changed" unless @prompt.agree?("Try another key?", default: true)
-
-        account = nil
-      end
     end
 
     def problem_uploading(account)
@@ -99,21 +85,6 @@ module Segue
       nil
     rescue Segue::Backblaze::Failure => e
       e.message
-    end
-
-    def problem_playing(account, name)
-      return "That key isn't limited to #{name}" unless account.only_bucket == name
-      return "That key can change your music, so it's not one to put on a phone" if account.writes?
-
-      "That key can't read files" unless account.plays?
-    end
-
-    def sign_in
-      @backblaze.call(Segue::Backblaze::Key.new(@prompt.ask("Key ID?"), @prompt.secret("Application key?")))
-    rescue Segue::Backblaze::Failure => e
-      @prompt.say "#{e.message}."
-      retry if @prompt.agree?("Try again?", default: true)
-      raise
     end
   end
 end

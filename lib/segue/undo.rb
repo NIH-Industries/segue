@@ -33,7 +33,7 @@ module Segue
       forget(bucket)
       @prompt.say "", "#{bucket.name} is empty, and segue has forgotten it. Your music here hasn't been touched.",
                   "To finish, delete the bucket on #{Segue::BucketMaker::BUCKETS}",
-                  "and the segue-upload and segue-app keys on #{Segue::BucketMaker::KEYS}"
+                  "and the segue-upload and segue-app keys on #{Segue::SignIn::KEYS_PAGE}"
     end
 
     private
@@ -55,7 +55,8 @@ module Segue
     def sign_in(bucket)
       @backblaze.call(bucket.uploading)
     rescue Segue::Backblaze::Failure => e
-      @prompt.say "Couldn't get at #{bucket.name}: #{e.message}."
+      @prompt.say "Couldn't get at #{bucket.name}: #{e.message}.",
+                  "Nothing in it was deleted, so if the bucket is still there, so are its files."
       offer_to_forget(bucket)
       nil
     end

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.6.0 - 2026-12-31
+
+- `segue setup key` makes another key for the app and shows its code, for another device or after losing one
+- `segue setup undo` works with the real Backblaze, which refused how it asked what was in the bucket
+
 ## 0.5.0 - 2026-12-31
 
 - `segue setup` shows a code for a phone to scan, and can open the app on this Mac, so there's no key to type

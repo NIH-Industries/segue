@@ -89,6 +89,10 @@ should. If `segue sync` or `segue publish` has already been told where to send t
 The code is a link, `segue://source?kind=backblaze&id=<key ID>&key=<application key>`, with both values percent encoded. An
 app that opens one should ask before using it, since any web page can have a link in it.
 
+`segue setup key` makes another read-only key, named after the device it's for, and shows its code. It works for any
+private bucket in the account, whether or not setup made it. That's for a new device, or to replace a key that was deleted
+because a device was lost.
+
 `segue setup undo` empties the bucket that setup made, old versions and all, so that Backblaze will let it be deleted, and
 forgets the keys. It won't empty a bucket that was there before setup was.
 

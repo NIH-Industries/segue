@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "stringio"
+require "support/backblaze_fields"
 
 RSpec.describe Segue::Undo, :sandboxed do
   let(:out) { StringIO.new }
@@ -21,6 +22,7 @@ RSpec.describe Segue::Undo, :sandboxed do
   end
 
   def answer(operation, body)
+    BackblazeFields.check(operation, body)
     case operation
     when "b2_authorize_account"
       { accountId: "a", authorizationToken: "t", apiInfo: { storageApi: { apiUrl: "https://api.example", bucketId: "b" } } }
@@ -73,6 +75,7 @@ RSpec.describe Segue::Undo, :sandboxed do
   it "can still forget a bucket that has gone" do
     gone = ->(*) { [401, { code: "unauthorized" }.to_json] }
     undo("n\n", transport: gone)
+    expect(out.string).to include("Nothing in it was deleted")
     expect(Segue::Bucket.load).not_to be_nil
 
     undo("y\n", transport: gone)

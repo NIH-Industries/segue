@@ -65,15 +65,20 @@ module Segue
     # one that anyone can read.
     def bucket(name)
       existing = find(name)
-      found = existing || post("b2_create_bucket", bucketName: name, bucketType: PRIVATE,
-                                                   lifecycleRules: KEEP_DELETED)
+      found = existing || post("b2_create_bucket", **account, bucketName: name, bucketType: PRIVATE,
+                                                              lifecycleRules: KEEP_DELETED)
       return [found["bucketId"], existing.nil?] if found["bucketType"] == PRIVATE
 
       raise Failure, "#{name} is public, so anyone could copy your music - make it private on Backblaze's site first"
     end
 
+    def private_buckets
+      found = post("b2_list_buckets", **account)["buckets"].select { |bucket| bucket["bucketType"] == PRIVATE }
+      found.sort_by { |bucket| bucket["bucketName"] }
+    end
+
     def make_key(name, bucket_id, capabilities)
-      made = post("b2_create_key", keyName: name, bucketId: bucket_id, capabilities: capabilities)
+      made = post("b2_create_key", **account, keyName: name, bucketId: bucket_id, capabilities: capabilities)
       Key.new(made["applicationKeyId"], made["applicationKey"])
     end
 
@@ -102,12 +107,17 @@ module Segue
     end
 
     def find(name)
-      post("b2_list_buckets", bucketName: name)["buckets"].first
+      post("b2_list_buckets", **account, bucketName: name)["buckets"].first
     end
 
     def post(operation, **body)
-      call(:post, "#{@storage["apiUrl"]}/b2api/v3/#{operation}", @account["authorizationToken"],
-           body.merge(accountId: @account["accountId"]))
+      call(:post, "#{@storage["apiUrl"]}/b2api/v3/#{operation}", @account["authorizationToken"], body)
+    end
+
+    # For what's done to the account. Backblaze refuses anything it doesn't
+    # expect, and doesn't expect this for what's done to files.
+    def account
+      { accountId: @account["accountId"] }
     end
 
     def call(method, url, authorization, body = nil)

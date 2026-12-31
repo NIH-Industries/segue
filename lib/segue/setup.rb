@@ -2,6 +2,7 @@
 
 require_relative "app_guide"
 require_relative "backblaze"
+require_relative "app_key"
 require_relative "bucket"
 require_relative "bucket_maker"
 require_relative "library"
@@ -22,14 +23,17 @@ module Segue
   class Setup
     class Failure < StandardError; end
 
-    FAILURES = [Failure, Segue::Backblaze::Failure, Segue::BucketMaker::Failure, Segue::Prompt::Closed,
+    FAILURES = [Failure, Segue::AppKey::Failure, Segue::Backblaze::Failure, Segue::BucketMaker::Failure, Segue::Prompt::Closed,
                 Segue::Publisher::Failure, Segue::Replacements::Failure, Segue::Syncer::Failure,
                 Segue::Undo::Failure].freeze
 
     def self.command(action = nil)
-      return Segue::Undo.new.run if action == "undo"
-
-      new.run
+      case action
+      when nil then new.run
+      when "key" then Segue::AppKey.new.run
+      when "undo" then Segue::Undo.new.run
+      else raise Failure, "there's no segue setup #{action} - only segue setup, segue setup key and segue setup undo"
+      end
     rescue Interrupt
       puts "\nstopped - run segue setup again to carry on"
     rescue *FAILURES => e

@@ -83,8 +83,14 @@ password. Anyone could copy it, and sharing music you don't have the rights to i
 <p>If Segue is on the same Mac, setup offers to open it there too.</p>
 <p>The code holds a key that can play your music but not change it. To type it in instead, change the source to <strong>Backblaze B2</strong> in the app's settings, enter the
 key that setup shows, then choose <strong>Check and save</strong>.</p>
-<p>That's it. Everything you have is there to search and play. Run <code>segue setup</code> again for another device. Don't keep a picture of the code, as anyone with it could
-listen too. If you lose your phone, delete the key called <code>segue-app</code> on Backblaze's site.</p>
+<p>That's it. Everything you have is there to search and play. Don't keep a picture of the code, as anyone with it could listen too.</p>
+
+<h3>Another device, or one you've lost</h3>
+<pre><code>segue setup key</code></pre>
+<p>This makes another key for the app, named after the device it's for, and shows the code for it. Your music is left as it is. Like setup, it takes a master key and doesn't keep it,
+or a Read Only key that you've made yourself.</p>
+<p>If you lose a device, delete its key on Backblaze's <a href="https://secure.backblaze.com/app_keys.htm">Application Keys</a> page. The key that setup made is called <code>segue-app</code>, and every
+device that scanned that code shares it, so they'll each need a new one.</p>
 
 <h2>5. Make it sound better</h2>
 <p>So far Segue knows what your tracks are called, but not what they sound like. So it treats them all alike: it starts the next one five seconds before

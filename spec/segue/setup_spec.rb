@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "stringio"
+require "support/backblaze_fields"
 
 # Real ffmpeg and rclone, with a directory for a bucket and Backblaze made up.
 RSpec.describe Segue::Setup, :sandboxed do
@@ -33,6 +34,7 @@ RSpec.describe Segue::Setup, :sandboxed do
   end
 
   def answer(operation, body)
+    BackblazeFields.check(operation, body)
     case operation
     when "b2_authorize_account"
       storage = { apiUrl: "https://api.example", capabilities: capabilities, **restricted }
@@ -173,7 +175,7 @@ RSpec.describe Segue::Setup, :sandboxed do
 
       expect(bucket).to include("one.mp3")
       expect(requests.map(&:first)).not_to include("b2_create_key", "b2_create_bucket")
-      expect(out.string).to include("app-secret")
+      expect(out.string).to include("2. On https://secure.backblaze.com/app_keys.htm add two", "app-secret")
       expect(Segue::Bucket.load).to have_attributes(name: "bucket", made?: false)
     end
 

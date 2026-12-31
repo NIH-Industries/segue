@@ -4,6 +4,7 @@ require "open3"
 require_relative "bucket_maker"
 require_relative "code"
 require_relative "preferences"
+require_relative "sign_in"
 
 module Segue
   # Gets the app playing from a bucket: a code for a phone's camera, a link for
@@ -35,7 +36,7 @@ module Segue
 
     def by_hand(bucket)
       @prompt.say "In the app's settings, change the source to Backblaze B2 and enter",
-                  "a read-only key for #{bucket.name}, which you can make on #{Segue::BucketMaker::KEYS}"
+                  "a read-only key for #{bucket.name}, which you can make on #{Segue::SignIn::KEYS_PAGE}"
     end
 
     def show(code)
