@@ -1,0 +1,14 @@
+name = "Have undo delete the bucket and keys too"
+status = "todo"
+description = """
+segue setup undo empties the bucket that setup made, but leaves deleting it and its keys to Backblaze's site, which said a bucket wasn't empty twice on 2026-12-31.
+
+- Take a master key, used once and not kept, as setup does
+- Cancel unfinished uploads as well as deleting every version, then b2_delete_bucket
+- Delete the keys that setup and setup key made for that bucket, and no others: b2_list_keys gives each one's bucket
+- Still only for a bucket that setup made, with its name typed first
+- Not known: whether undo as it is in 0.6.0 really empties a real bucket. It ran without an error, but the site still refused, and a one-off with a master key finished the job"""
+created_at = "2026-12-31T00:26:19.507223Z"
+updated_at = "2026-12-31T00:26:19.507223Z"
+tags = ["library"]
+priority = "medium"
