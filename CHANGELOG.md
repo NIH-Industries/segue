@@ -5,6 +5,8 @@
 - Keep the queue when the drive is unplugged or the server isn't running, rather than throwing it all away. The player says
   what it can't reach, and carries on once it can. It plays from the drive meanwhile if that's attached
 - `segue publish` sends the waveforms too, for the Segue app to draw once it knows how
+- `segue` lists its commands by what they're for: the Segue app, the player in the terminal, or both. The readme is split
+  into guides the same way
 
 ## 0.7.0 - 2027-01-02
 
