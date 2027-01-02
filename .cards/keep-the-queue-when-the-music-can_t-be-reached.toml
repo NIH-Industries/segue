@@ -1,0 +1,20 @@
+name = "Keep the queue when the music can't be reached"
+status = "todo"
+description = """
+On 2027-01-02 the remote was set but rclone serve wasn't running, so every track that was queued failed to open and was gone, with nothing said about it.
+
+- Queue.next deletes a track as it hands it out, before anything knows if it will play. Put it back at the front when it doesn't
+- With a remote, Source.available? takes a track on trust, so mpv fails on each in turn. One that can't be reached at all will fail for every track: stop there and keep the queue
+- With the drive unplugged it's quicker and worse: Queue.next drops every track that isn't there, one after another, until there are none
+- Tell a source that's gone from one bad track. A missing file, or a 404 from a server that answers, is only that track, and stepping over it is right. Nobody answering, or no collection directory, is the source
+- Say so on the screen and in player.log, which was empty: which address or folder, and that the queue has been kept
+- Carry on by itself once it's back, or on p, without hammering it meanwhile
+- Maybe play from the collection when the remote is down but the drive is attached, saying that it has. Library tracks have the same key in both
+- The daemon's notifier says a track has started before it's known to have loaded, so a run of failures could notify and scrobble too. Check"""
+created_at = "2027-01-02T03:43:39.000759Z"
+updated_at = "2027-01-02T03:43:39.000759Z"
+tags = [
+    "queue",
+    "player",
+]
+priority = "high"
