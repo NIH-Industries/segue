@@ -1,5 +1,6 @@
 name = "Codes for every kind of source"
-status = "todo"
+status = "inprogress"
+owner = "claudia"
 description = """
 segue setup only shows a code for Backblaze, so S3 and a web address have to be typed in on a phone.
 
@@ -10,9 +11,14 @@ segue setup only shows a code for Backblaze, so S3 and a web address have to be 
 - Needs a change in segue-apple too: Source(link:) refuses anything but backblaze. The offer should say which address it's for, as any web page can have a link in it
 - An app too old to know a kind ignores the link, so release the app first
 - Android will read the same links, so settle the format once
-- Then the Tailscale guide can end with a code rather than typing"""
+- Then the Tailscale guide can end with a code rather than typing
+
+
+- The app's half was built on 2027-01-02, and has to be released before this is. It can show a code for its own source, so whoever types one in only does it once
+- The links: kind=web with address, user and password, and kind=s3 with server, region, bucket, id and key. Region, user and password can be left out
+- Still to do here: segue setup asking for the details and showing the code"""
 created_at = "2027-01-02T00:46:53.949979Z"
-updated_at = "2027-01-02T00:46:53.949979Z"
+updated_at = "2027-01-02T01:49:31.894350Z"
 tags = [
     "library",
     "storage",
