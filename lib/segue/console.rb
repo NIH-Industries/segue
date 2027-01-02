@@ -8,6 +8,7 @@ require_relative "paths"
 require_relative "playlist"
 require_relative "screen"
 require_relative "screen_client"
+require_relative "waveform_strip"
 
 module Segue
   # The player's screen: a client of the daemon that draws what it is sent
@@ -21,6 +22,8 @@ module Segue
     }.freeze
     # Below each group's name in the help, so the keys line up.
     GROUP_WIDTH = 10
+    # With less room than this for the list, the waveform is left out of it.
+    MIN_LIST = 10
 
     def initialize(connection, screen: Segue::Screen.new)
       super
@@ -110,9 +113,11 @@ module Segue
 
     def panes
       first_start = @state[:next_start] && Time.at(@state[:next_start])
+      waveform = @screen.list_rows < MIN_LIST ? [] : Segue::WaveformStrip.lines(@state, @screen.width)
+      rows = @screen.list_rows - 1 - waveform.count { |_, text| text == "\n" }
       below = help if @help
-      below ||= @playlist.lines(@screen.list_rows - 1, first_start: first_start, overlap: @state[:overlap].to_i)
-      list = Segue::CartStrip.lines(@state) + below
+      below ||= @playlist.lines(rows, first_start: first_start, overlap: @state[:overlap].to_i)
+      list = waveform + Segue::CartStrip.lines(@state) + below
       { top: Segue::NowPlaying.lines(@state), list: list, footer: footer }
     end
   end

@@ -50,6 +50,11 @@ module Segue
       File.join(home, "covers.db")
     end
 
+    # The shape of each track that has been listened to.
+    def waveforms
+      File.join(home, "waveforms.db")
+    end
+
     # What background listens found in files queued from disk, which have
     # no place in the library.
     def file_analysis

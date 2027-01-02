@@ -39,6 +39,8 @@ module Segue
         intro: @cues.until(:intro, @position)&.ceil,
         outro: @cues.until(:outro, @position)&.ceil,
         marks: @cues.marks,
+        position: @position,
+        waveform: @waveform,
         gain: @gain,
         markable: markable?
       }

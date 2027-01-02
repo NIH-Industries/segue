@@ -4,6 +4,7 @@ require "yaml"
 require_relative "analysis"
 require_relative "file_analysis"
 require_relative "queue"
+require_relative "waveforms"
 
 module Segue
   # Listens, in the daemon, to tracks queued from files rather than from the
@@ -72,6 +73,10 @@ module Segue
       @store ||= Segue::FileAnalysis.new
     end
 
+    def waveforms
+      @waveforms ||= Segue::Waveforms.new
+    end
+
     def wanted?(track)
       path = track[:path]
       !track[:key] && path && !@failed[path] && File.file?(path) && !store.analysed?(path)
@@ -84,6 +89,7 @@ module Segue
       heard = Segue::Analysis.listen(path)
       return if heard[:levels].empty? && !File.file?(path)
 
+      waveforms.record(path, heard[:levels])
       store.record(path, Segue::Analysis.cues(heard[:levels]), heard[:loudness])
     rescue StandardError
       @failed[path] = true

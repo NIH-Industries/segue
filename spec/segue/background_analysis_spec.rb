@@ -40,6 +40,13 @@ RSpec.describe Segue::BackgroundAnalysis, :sandboxed do
     expect(store.loudness(track[:path])).to include(:lufs, :peak)
   end
 
+  it "keeps the waveform, by path" do
+    queued << file("one.mp3")
+    listener.work
+
+    expect(Segue::Waveforms.existing.find(queued.first[:path]).seconds).to be_within(0.2).of(3)
+  end
+
   it "leaves library tracks to segue analyse" do
     queued << file("one.mp3").merge(key: "A/one.mp3")
 

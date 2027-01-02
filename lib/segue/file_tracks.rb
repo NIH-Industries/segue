@@ -5,6 +5,7 @@ require_relative "file_analysis"
 require_relative "handover"
 require_relative "library"
 require_relative "paths"
+require_relative "waveforms"
 
 module Segue
   # Where a track's marks come from: the library for a library track, and
@@ -41,7 +42,13 @@ module Segue
       files&.marks(track[:path]) unless track[:key]
     end
 
+    def waveform_for(track)
+      @waveforms ||= Segue::Waveforms.existing
+      @waveforms&.find(track[:key] || track[:path])&.to_h
+    end
+
     def await_analysis
+      @waveform = waveform_for(@track)
       @awaiting = !@track[:key] && !files&.analysed?(@track[:path])
       @analysis&.poke
     end
@@ -50,6 +57,7 @@ module Segue
       return unless @awaiting && files&.analysed?(@track[:path])
 
       @awaiting = false
+      @waveform = waveform_for(@track)
       @cues = cues_for(@track)
       @handover = Segue::Handover.new(@cues, @clock)
       @player.finish_at(@cues.marks[:cue_out])

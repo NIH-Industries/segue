@@ -198,6 +198,10 @@ so everything queued has its marks and loudness long before its turn - even the 
 and its ending a moment after it starts, and only its cue in comes too late to use. What it hears is kept in
 `~/.segue/files.db` by path, and heard again if the file changes. Files that aren't on this machine are never read.
 
+It also keeps the shape of the track, which the player draws across the screen above the carts: what's played in
+green, what's to come in white, and anything the marks leave out, like the silence before a hidden track, in grey.
+The shapes are kept apart from the library in `~/.segue/waveforms.db`, at 400 bytes or so a track.
+
 The same listen measures how loud each track is (its EBU R128 integrated loudness, and its peak), so tracks from
 different eras and masters can be played at about the same level - see `segue loudness` below.
 

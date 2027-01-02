@@ -30,6 +30,15 @@ RSpec.describe Segue::Analyser, :sandboxed do
     expect(library.cue_sources("a.mp3")).to include(include(name: :cue_in, source: "detected"))
   end
 
+  it "keeps the shape of what it hears" do
+    track("a.mp3")
+    analyser.run
+
+    waveform = Segue::Waveforms.existing.find("a.mp3")
+    expect(waveform.seconds).to be_within(0.2).of(3)
+    expect(waveform.shape.values_at(50, 300)).to match([0, be > 100])
+  end
+
   it "says which tracks may be damaged" do
     track("a.mp3")
     track("b.mp3")

@@ -134,6 +134,16 @@ RSpec.describe Segue::PlayerController, :sandboxed do
     expect(player.seeks).to eq([160])
   end
 
+  it "sends the playing track's waveform, and where it has got to" do
+    Segue::Waveforms.new.record("one.mp3", [[0.0, 0.0]])
+    enqueue("one")
+    controller.next
+    player.position = 12.5
+    controller.next
+
+    expect(controller.state).to include(position: 12.5, waveform: { seconds: 0.1, shape: [255] * 400 })
+  end
+
   it "counts down to the intro and the outro" do
     library.set_cue("one.mp3", :intro, 14)
     library.set_cue("one.mp3", :outro, 170)

@@ -4,6 +4,7 @@ require "etc"
 require_relative "analysis"
 require_relative "ids"
 require_relative "library"
+require_relative "waveforms"
 
 module Segue
   # segue analyse: listens to tracks and records the cue points it finds.
@@ -18,7 +19,8 @@ module Segue
     # Bump this when the analysis changes, and every track is due again.
     # 2: a hard ending is marked to start the next track as it stops.
     # 3: loudness is measured too.
-    # 4: a long silence before a hidden track is marked to be skipped.
+    # 4: a long silence before a hidden track is marked to be skipped, and the
+    # waveform is kept.
     VERSION = 4
     PROGRESS_SECONDS = 10
     SHOWN = 20
@@ -113,7 +115,7 @@ module Segue
       heard = Segue::Analysis.listen(path)
       return :missing if heard[:levels].empty? && !File.file?(path)
 
-      [Segue::Analysis.cues(heard[:levels]), heard[:loudness], heard[:damage]]
+      [Segue::Analysis.cues(heard[:levels]), heard[:loudness], heard[:damage], heard[:levels]]
     end
 
     def record(track, heard)
@@ -123,13 +125,19 @@ module Segue
       elsif heard == :failed
         @failed += 1
       else
-        marks, loudness, damage = heard
+        marks, loudness, damage, levels = heard
         @damaged[track[:key]] = damage if damage
+        # First, so a track counted as listened to always has one.
+        waveforms.record(track[:key], levels)
         @library.record_analysis(track, marks, VERSION, loudness: loudness)
         @marked += 1 unless marks.empty?
         @measured += 1 if loudness
       end
       report if Time.now - @reported >= PROGRESS_SECONDS
+    end
+
+    def waveforms
+      @waveforms ||= Segue::Waveforms.new
     end
 
     def report
