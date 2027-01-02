@@ -16,9 +16,12 @@ segue setup only shows a code for Backblaze, so S3 and a web address have to be 
 
 - The app's half was built on 2027-01-02, and has to be released before this is. It can show a code for its own source, so whoever types one in only does it once
 - The links: kind=web with address, user and password, and kind=s3 with server, region, bucket, id and key. Region, user and password can be left out
-- Still to do here: segue setup asking for the details and showing the code"""
+- Still to do here: segue setup asking for the details and showing the code
+
+
+- The app that takes them was released as 0.3.0 on 2027-01-02, for the Mac and on TestFlight, so the rest can be done here now"""
 created_at = "2027-01-02T00:46:53.949979Z"
-updated_at = "2027-01-02T01:49:31.894350Z"
+updated_at = "2027-01-02T02:04:54.849060Z"
 tags = [
     "library",
     "storage",
