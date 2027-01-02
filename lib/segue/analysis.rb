@@ -23,6 +23,9 @@ module Segue
     # Anything above this counts towards working out how loud the body is -
     # it leaves out digital silence and nothing else.
     AUDIBLE_DB = -90.0
+    # Nor does anything this far under the loudest moment: ten minutes of faint
+    # hiss before a hidden track would outweigh the music.
+    HISS_RANGE_DB = 50.0
     # The ending has started once a track falls this far below its body.
     FADE_DB = 12.0
     # Shorter than these is not worth a mark.
@@ -31,6 +34,11 @@ module Segue
     # A long fade still gets the next track in before the end of it, rather
     # than leaving a minute of quiet coda on air.
     MAX_FADE = 10.0
+    # Silence this long in the middle of a track is there to hide another one
+    # behind it, as CDs liked to do, rather than a pause in the music.
+    MIN_GAP = 20.0
+    # How much of it is left in, so what was hidden doesn't come crashing in.
+    BREATH = 2.0
 
     # Mono at 8kHz is plenty to measure a level from and much less to chew
     # through. Each window's RMS level is printed as metadata on stdout.
@@ -98,7 +106,7 @@ module Segue
     # before trailing silence, and start next where the ending fades below
     # the body of the track - or, when it doesn't fade, right at the end, which
     # makes the handover a cut. A trim that would make no difference is left
-    # out.
+    # out. A long silence part way through is marked to be skipped.
     def cues(levels)
       body = body(levels)
       return {} unless body
@@ -106,21 +114,36 @@ module Segue
       floor = [SILENCE_DB, body - QUIET_RANGE_DB].min
       sound = levels.select { |_, level| level >= floor }
 
-      first = sound.first.first
       last = sound.last.first + WINDOW
-      length = levels.last.first + WINDOW
-      marks = {}
-      marks[:cue_in] = first if first >= MIN_TRIM
-      marks[:cue_out] = last if length - last >= MIN_TRIM
+      marks = trims(sound.first.first, last, levels.last.first + WINDOW)
       # No fade is a hard ending, and the next track starts as this one stops.
       marks[:segue] = fade_start(sound, last, body - FADE_DB) || last
+      marks.merge!(gap(sound))
       marks.transform_values { |seconds| seconds.round(2) }
     end
 
+    def trims(first, last, length)
+      marks = {}
+      marks[:cue_in] = first if first >= MIN_TRIM
+      marks[:cue_out] = last if length - last >= MIN_TRIM
+      marks
+    end
+
+    # The longest silence between one sound and the next, if it's long enough
+    # to be hiding something: where to leave it, and where to pick up again.
+    def gap(sound)
+      before, after = sound.map(&:first).each_cons(2).max_by { |one, other| other - one }
+      return {} unless before && after - before - WINDOW >= MIN_GAP
+
+      { gap: before + WINDOW + BREATH, resume: after }
+    end
+
     # How loud the track is for most of it: the median of every window that
-    # isn't digital silence.
+    # isn't silence or hiss.
     def body(levels)
-      audible = levels.map(&:last).select { |level| level > AUDIBLE_DB }.sort
+      levels = levels.map(&:last)
+      quietest = [AUDIBLE_DB, (levels.max || AUDIBLE_DB) - HISS_RANGE_DB].max
+      audible = levels.select { |level| level > quietest }.sort
       audible[audible.length / 2] unless audible.empty?
     end
 

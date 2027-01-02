@@ -129,6 +129,11 @@ module Segue
       @current.finish_at(finish)
     end
 
+    # Jumps to somewhere else in the playing track.
+    def seek(seconds)
+      @current.command("seek", seconds, "absolute+exact")
+    end
+
     def play(path = nil, start: nil, finish: nil, gain: 0.0)
       if path
         @current.set("volume", @level)

@@ -37,6 +37,8 @@ RSpec.describe Segue::PlayerController, :sandboxed do
         @finish = finish
       end
 
+      def seek(seconds) = (@seeks ||= []) << seconds
+      def seeks = @seeks || []
       def time = @position.round
       def fadein = nil
       def duck(level, seconds) = (@ducks ||= []) << [level, seconds]
@@ -116,6 +118,20 @@ RSpec.describe Segue::PlayerController, :sandboxed do
     controller.next
 
     expect(controller.state).to include(remaining: 180, length: 180)
+  end
+
+  it "jumps the silence before a hidden track once, and leaves it out of the time left" do
+    library.set_cue("one.mp3", :gap, 60)
+    library.set_cue("one.mp3", :resume, 160)
+    enqueue("one")
+    controller.next
+    expect(controller.state).to include(remaining: 100, length: 100)
+    expect(player.seeks).to be_empty
+
+    player.position = 60.1
+    2.times { controller.next }
+
+    expect(player.seeks).to eq([160])
   end
 
   it "counts down to the intro and the outro" do

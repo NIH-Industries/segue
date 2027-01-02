@@ -81,6 +81,20 @@ RSpec.describe Segue::Analysis do
       expect(described_class.cues(curve([2, -60], [180, -20]))).to include(cue_in: 2.0)
     end
 
+    it "skips the silence before a hidden track, after a breath of it" do
+      marks = described_class.cues(curve([180, -20], [600, silent], [120, -20]))
+
+      expect(marks).to eq(gap: 182.0, resume: 780.0, segue: 900.0)
+    end
+
+    it "skips hiss before a hidden track, even when there is more of it than music" do
+      expect(described_class.cues(curve([180, -20], [600, -85], [120, -20]))).to include(gap: 182.0, resume: 780.0)
+    end
+
+    it "leaves a pause in the music alone" do
+      expect(described_class.cues(curve([180, -20], [8, silent], [120, -20])).keys).to eq([:segue])
+    end
+
     it "marks nothing for a track that is silent throughout" do
       expect(described_class.cues(curve([30, silent]))).to eq({})
     end

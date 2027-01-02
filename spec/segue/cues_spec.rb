@@ -54,6 +54,27 @@ RSpec.describe Segue::Cues do
     end
   end
 
+  describe "with a silence to skip" do
+    subject(:cues) { described_class.new(900, gap: 182, resume: 780, segue: 890) }
+
+    it "leaves the silence out of how long it plays" do
+      expect([cues.length, cues.air(5)]).to eq([302.0, 292.0])
+    end
+
+    it "jumps from anywhere in the silence, and nowhere else" do
+      expect([181.9, 182, 500, 780].map { |position| cues.resume_from(position) }).to eq([nil, 780, 780, nil])
+    end
+
+    it "counts only what is left to play, from before the silence, inside it and after" do
+      expect([100, 500, 800].map { |position| cues.between(position, 900) }).to eq([202, 120, 100])
+    end
+
+    it "skips nothing with only one of the marks, or the two the wrong way round" do
+      expect([{ gap: 10 }, { resume: 20 }, { gap: 20, resume: 10 }].map { |marks| described_class.new(200, marks).gap })
+        .to all(be_nil)
+    end
+  end
+
   describe "#cut?" do
     it "cuts when the next track starts as this one stops" do
       expect(described_class.new(200, segue: 200).cut?).to be(true)

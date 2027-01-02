@@ -12,7 +12,8 @@ module Segue
   #   segue cue 4f0 intro 0:14   set one
   #   segue cue 4f0 intro off    clear a hand-set one
   class CueCommand
-    LABELS = { cue_in: "in", intro: "intro", segue: "next", outro: "outro", cue_out: "out" }.freeze
+    LABELS = { cue_in: "in", intro: "intro", gap: "gap", resume: "resume",
+               segue: "next", outro: "outro", cue_out: "out" }.freeze
 
     def initialize(library = Segue::Library.new, output: $stdout)
       @library = library

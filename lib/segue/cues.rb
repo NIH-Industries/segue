@@ -2,20 +2,20 @@
 
 module Segue
   # The marks that say how a track is played on air, and what follows from
-  # them: where it starts and stops, when the next track takes over, and how
-  # far off the intro and outro are.
+  # them: where it starts and stops, what it skips, when the next track takes
+  # over, and how far off the intro and outro are.
   #
   # Every mark is optional. A track with none plays from the top to the end of
   # the file and hands over the crossfade's length before it ends, which is
   # how segue played everything before there were cues.
   class Cues
     # In the order they fall in a track.
-    NAMES = %i[cue_in intro segue outro cue_out].freeze
+    NAMES = %i[cue_in intro gap resume segue outro cue_out].freeze
 
     # What each is called on the command line, where the long names would be
     # a chore to type.
-    ALIASES = { "in" => :cue_in, "intro" => :intro, "next" => :segue, "segue" => :segue,
-                "outro" => :outro, "out" => :cue_out }.freeze
+    ALIASES = { "in" => :cue_in, "intro" => :intro, "gap" => :gap, "resume" => :resume,
+                "next" => :segue, "segue" => :segue, "outro" => :outro, "out" => :cue_out }.freeze
 
     # A start-next mark this close to the end means the next track starts as
     # this one stops. Tag lengths are whole seconds and a listen measures to
@@ -56,9 +56,28 @@ module Segue
       [@marks[:cue_out] || @length, start].max
     end
 
-    # How long the track plays for, from cue in to cue out.
+    # How long the track plays for, from cue in to cue out, less any silence
+    # skipped on the way.
     def length
-      finish - start
+      between(start, finish)
+    end
+
+    # The silence to skip, from one mark to the other, or nil when the two
+    # don't make sense together.
+    def gap
+      from, to = @marks.values_at(:gap, :resume)
+      from...to if from && to && from >= start && from < to && to < finish
+    end
+
+    # Where to jump to from a position in the silence, or nil outside it.
+    def resume_from(position)
+      gap.end if gap&.cover?(position)
+    end
+
+    # How long it takes to play from one place in the track to another.
+    def between(from, to)
+      skipped = gap ? [[gap.end, to].min - [gap.begin, from].max, 0].max : 0
+      to - from - skipped
     end
 
     def intro
@@ -95,7 +114,7 @@ module Segue
 
     # How long the track is on air before the next one takes over.
     def air(overlap)
-      handover(overlap) - start
+      between(start, handover(overlap))
     end
 
     # Seconds until a mark from a position in the track, or nil once it has
@@ -104,7 +123,7 @@ module Segue
       mark = @marks[name]
       return unless mark && position < mark
 
-      mark - position
+      between(position, mark)
     end
   end
 end

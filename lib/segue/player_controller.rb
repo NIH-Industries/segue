@@ -4,6 +4,7 @@ require_relative "artwork"
 require_relative "controller_state"
 require_relative "cues"
 require_relative "transitions"
+require_relative "gaps"
 require_relative "handover"
 require_relative "ducking"
 require_relative "live_cues"
@@ -25,6 +26,7 @@ module Segue
   class PlayerController
     include Segue::ControllerState
     include Segue::Transitions
+    include Segue::Gaps
     include Segue::LiveCues
     include Segue::Ducking
     include Segue::Toggles
@@ -56,17 +58,6 @@ module Segue
       return when_auto if @preferences.continue?
 
       when_manual
-    end
-
-    # When the head of the queue is due to start, for the playlist to count
-    # its times from: as the playing track hands over, or straight away when
-    # nothing is playing and the player will carry on by itself. Paused,
-    # stopped or told not to carry on, nothing is due.
-    def next_start(now = Time.now)
-      return if @suspended || !@preferences.continue?
-      return now unless @track && @player.playing?
-
-      now + [@cues.handover(overlap) - @player.position, 0].max
     end
 
     # Whatever was playing, or lined up to follow it, has been taken off the
@@ -132,6 +123,8 @@ module Segue
     def when_playing
       pick_up_analysis
       return on_skip if @preferences.skip?
+
+      skip_gap
       return on_followed if @following && @player.followed?
       return on_follow if follow_due?
       return on_crossfade if crossfade_due?
@@ -220,7 +213,7 @@ module Segue
     def showing
       @showing_track = true
       @position = @player.position
-      @remaining = [(@cues.finish - @position).round, 0].max
+      @remaining = [@cues.between(@position, @cues.finish).round, 0].max
     end
 
     def waiting

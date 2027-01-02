@@ -18,7 +18,8 @@ module Segue
     # Bump this when the analysis changes, and every track is due again.
     # 2: a hard ending is marked to start the next track as it stops.
     # 3: loudness is measured too.
-    VERSION = 3
+    # 4: a long silence before a hidden track is marked to be skipped.
+    VERSION = 4
     PROGRESS_SECONDS = 10
     SHOWN = 20
 

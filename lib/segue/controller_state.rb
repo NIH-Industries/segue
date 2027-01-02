@@ -14,6 +14,17 @@ module Segue
         .merge(track_state).merge(flags)
     end
 
+    # When the head of the queue is due to start, for the playlist to count
+    # its times from: as the playing track hands over, or straight away when
+    # nothing is playing and the player will carry on by itself. Paused,
+    # stopped or told not to carry on, nothing is due.
+    def next_start(now = Time.now)
+      return if @suspended || !@preferences.continue?
+      return now unless @track && @player.playing?
+
+      now + [@cues.between(@player.position, @cues.handover(overlap)), 0].max
+    end
+
     private
 
     # Times are whole seconds, rounded up for the countdowns so they reach

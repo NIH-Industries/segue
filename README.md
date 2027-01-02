@@ -149,6 +149,8 @@ A track from the library can carry marks that say how it's played on air:
 | --- | --- | --- |
 | cue in | `in` | where playback starts, skipping silence or a count-in |
 | intro | `intro` | where the vocal comes in - the player counts down to it so you can talk over the intro |
+| gap | `gap` | where a long silence in the middle of the track is left |
+| resume | `resume` | where it's picked up again, past the silence |
 | start next | `next` | where the next track starts, in place of five seconds before the end |
 | outro | `outro` | where the ending starts, counted down the same way |
 | cue out | `out` | where playback stops, trimming trailing silence |
@@ -176,7 +178,9 @@ rather than a staircase.
 `segue analyse` listens to every track in the index that it hasn't listened to yet, and works out the marks from
 how loud the track is along the way: cue in past any leading silence, cue out before any trailing silence, and
 start next where a fading ending drops well below the body of the track (never more than ten seconds before the
-end) - or right at the end for a track that stops dead, so it cuts. `segue analyse 4f0-4f9` listens to just those
+end) - or right at the end for a track that stops dead, so it cuts. Twenty seconds or more of silence part way
+through is there to hide another track, as CDs in the 90s liked to, so it's skipped after a couple of seconds and the
+hidden track plays. `segue analyse 4f0-4f9` listens to just those
 tracks again. A mark set by hand always wins over one it found, and clearing the hand-set one brings the found one
 back.
 

@@ -19,6 +19,6 @@ RSpec.describe "Segue transport commands", :sandboxed do
   end
 
   it "says which marks there are when given one it doesn't know" do
-    expect { Segue.mark("chorus") }.to output(/cues are in, intro, next, outro, out/).to_stdout
+    expect { Segue.mark("chorus") }.to output(/cues are in, intro, gap, resume, next, outro, out/).to_stdout
   end
 end

@@ -34,7 +34,7 @@ RSpec.describe Segue::CueCommand, :sandboxed do
   end
 
   it "refuses a cue it has never heard of" do
-    expect(run(id, "chorus", "14")).to include("cues are in, intro, next, outro, out")
+    expect(run(id, "chorus", "14")).to include("cues are in, intro, gap, resume, next, outro, out")
   end
 
   it "refuses a time it cannot read" do
