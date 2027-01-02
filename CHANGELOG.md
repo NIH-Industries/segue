@@ -2,14 +2,13 @@
 
 ## Unreleased
 
-- Skip the minutes of silence before a hidden track. `segue analyse` finds them, and listens to every track again to
-  do it
-- The player shows the shape of the whole playing track, and where it's got to
-
 ## 0.7.0 - 2027-01-02
 
 - `segue setup` and `segue setup key` show a code for a web address or S3 too, after checking that the app could play from
   it. For S3, they won't take a key that can change your music
+- Skip the minutes of silence before a hidden track. `segue analyse` finds them, and listens to every track again to
+  do it
+- The player shows the shape of the whole playing track, and where it's got to
 
 ## 0.6.1 - 2027-01-02
 

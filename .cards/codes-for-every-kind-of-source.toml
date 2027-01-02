@@ -23,9 +23,12 @@ segue setup only shows a code for Backblaze, so S3 and a web address have to be 
 
 
 - Built here on 2027-01-02: for music that doesn't go to Backblaze, segue setup asks how the app gets at it, checks it, and shows the code. segue setup key does the same again. Kept in ~/.segue/app.yml
-- An S3 key that can write is refused, found out by trying to. Tried against rclone's http and s3 servers, and the app's own code reads the links. Still to do: scan one for real, and release it"""
+- An S3 key that can write is refused, found out by trying to. Tried against rclone's http and s3 servers, and the app's own code reads the links. Still to do: scan one for real, and release it
+
+
+- Released in 0.7.0 on 2027-01-02. Still to do: scan one from segue setup for real"""
 created_at = "2027-01-02T00:46:53.949979Z"
-updated_at = "2027-01-02T02:52:46.342921Z"
+updated_at = "2027-01-02T03:27:56.464329Z"
 tags = [
     "library",
     "storage",
