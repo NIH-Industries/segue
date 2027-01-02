@@ -66,6 +66,15 @@ RSpec.describe Segue::AppKey, :sandboxed do
                                                   uploading: kept, made?: true)
   end
 
+  it "asks how to get at music that isn't in Backblaze, and makes nothing" do
+    Segue::Preferences.new[:publish] = "/Volumes/nas/music"
+    allow(Segue::AppCheck).to receive(:problem)
+    run("2", "s3.example", "", "music", "id", "secret")
+
+    expect(requests).to be_empty
+    expect(out.string).to match(/change the source to S3.*Secret access key  secret/m)
+  end
+
   context "with a key made by hand" do
     let(:storage) { { capabilities: %w[listBuckets listFiles readFiles], bucketId: "2", bucketName: "music" } }
 

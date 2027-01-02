@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.7.0 - 2027-01-02
+
+- `segue setup` and `segue setup key` show a code for a web address or S3 too, after checking that the app could play from
+  it. For S3, they won't take a key that can change your music
+
 ## 0.6.1 - 2027-01-02
 
 - A guide to keeping a collection on a computer at home, and playing it from anywhere with Tailscale

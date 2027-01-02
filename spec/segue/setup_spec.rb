@@ -128,11 +128,30 @@ RSpec.describe Segue::Setup, :sandboxed do
 
   it "goes on using a bucket that was set up by hand" do
     Segue::Preferences.new[:publish] = @bucket
-    setup(@root, "y")
+    setup(@root, "y", "3")
 
     expect(bucket).to include("one.mp3")
     expect(requests).to be_empty
     expect(File).not_to exist(Segue::Paths.bucket)
+  end
+
+  it "asks only once how the app gets at music kept elsewhere" do
+    Segue::Preferences.new[:publish] = @bucket
+    setup(@root, "y", "3")
+    setup
+
+    expect(out.string.scan("How will the app get at it?").length).to eq(1)
+    expect(out.string.scan("segue setup key shows a code").length).to eq(2)
+  end
+
+  it "shows what to give the app again, for music kept elsewhere" do
+    Segue::Preferences.new[:publish] = @bucket
+    allow(Segue::AppCheck).to receive(:problem)
+    setup(@root, "y", "1", "music.example", "y", "me", "pass word")
+    out.truncate(0)
+    setup
+
+    expect(out.string).to match(%r{change the source to Web address.*https://music.example.*me.*pass word}m)
   end
 
   context "when the bucket is public" do

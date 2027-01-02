@@ -34,6 +34,11 @@ module Segue
       File.join(home, "bucket.yml")
     end
 
+    # How the app gets at a collection that's kept anywhere else.
+    def app
+      File.join(home, "app.yml")
+    end
+
     # The index of the whole collection, which outlives any one drive being
     # plugged in - so it belongs beside the preferences rather than the queue.
     def library

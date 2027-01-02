@@ -86,10 +86,19 @@ one to upload with, and a read-only one for the app, which it shows as a code to
 for 30 days. Say no, and it tells you how to make the bucket and keys yourself, then checks that they do no more than they
 should. If `segue sync` or `segue publish` has already been told where to send things, it uses that instead.
 
-The code is a link, `segue://source?kind=backblaze&id=<key ID>&key=<application key>`, with both values percent encoded. An
-app that opens one should ask before using it, since any web page can have a link in it.
+If the music goes anywhere but Backblaze, setup asks how the app will get at it: a web address, or S3 and anything like it.
+It checks that the app could play from there before it shows a code. An S3 key that can change the music is refused, which
+it finds out by trying to write a small file. The answer is kept in `~/.segue/app.yml`, which only you can read. Say not
+yet if there's nothing to give it so far, and run `segue setup key` when there is, or to change what you said.
 
-`segue setup key` makes another read-only key, named after the device it's for, and shows its code. It works for any
+The code is a link, with every value percent encoded. An app that opens one should ask before using it, since any web page
+can have a link in it:
+
+    segue://source?kind=backblaze&id=<key ID>&key=<application key>
+    segue://source?kind=s3&server=<address>&region=<region>&bucket=<name>&id=<key ID>&key=<secret>
+    segue://source?kind=web&address=<address>&user=<name>&password=<password>
+
+For Backblaze, `segue setup key` makes another read-only key, named after the device it's for, and shows its code. It works for any
 private bucket in the account, whether or not setup made it. That's for a new device, or to replace a key that was deleted
 because a device was lost.
 

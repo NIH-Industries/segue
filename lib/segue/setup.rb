@@ -3,6 +3,7 @@
 require_relative "app_guide"
 require_relative "backblaze"
 require_relative "app_key"
+require_relative "app_place"
 require_relative "bucket"
 require_relative "bucket_maker"
 require_relative "library"
@@ -55,7 +56,7 @@ module Segue
       scan(root)
       return unless agreed?(root, remote) && send_music(remote)
 
-      explain_app
+      explain_app(remote)
       listen(remote)
       say "", "When you get more music, put it in the folder and run segue setup again."
     end
@@ -140,11 +141,14 @@ module Segue
       sent
     end
 
-    def explain_app
+    def explain_app(remote)
+      guide = Segue::AppGuide.new(@prompt, @out)
       bucket = Segue::Bucket.load
-      return unless bucket && @preferences[:publish] == bucket.remote
+      return guide.explain(bucket) if bucket && remote == bucket.remote
 
-      Segue::AppGuide.new(@prompt, @out).explain(bucket)
+      place = Segue::AppPlace.new(@prompt, remote)
+      source = place.asked? ? place.saved : (place.ask if place.elsewhere?)
+      source ? guide.show(source) : say("", Segue::AppGuide::LATER)
     end
 
     def listen(remote)

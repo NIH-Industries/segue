@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "app_guide"
+require_relative "app_place"
 require_relative "backblaze"
 require_relative "bucket"
 require_relative "preferences"
@@ -13,6 +14,9 @@ module Segue
   #
   # Any private bucket will do, whether or not setup made it, and nothing in it
   # is touched. The master key it takes is used for this and not kept.
+  #
+  # A collection kept anywhere else has its own ways of making keys, so for that
+  # it asks for one and shows the code.
   class AppKey
     include Segue::SignIn
 
@@ -27,6 +31,9 @@ module Segue
     end
 
     def run
+      place = Segue::AppPlace.new(@prompt, Segue::Preferences.new[:publish])
+      return elsewhere(place) if place.elsewhere?
+
       explain
       name, key = @prompt.agree?("Should segue make one?", default: true) ? make : theirs
       remember(name, key)
@@ -34,6 +41,11 @@ module Segue
     end
 
     private
+
+    def elsewhere(place)
+      source = place.ask or return @prompt.say("", Segue::AppGuide::LATER)
+      Segue::AppGuide.new(@prompt, @out).show(source)
+    end
 
     def explain
       @prompt.say "This makes another key for the app, that can only read files in the bucket you choose, and shows",

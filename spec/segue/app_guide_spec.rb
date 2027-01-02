@@ -5,7 +5,7 @@ require "stringio"
 RSpec.describe Segue::AppGuide, :sandboxed do
   let(:key) { Segue::Backblaze::Key.new("005abc", "K005/a+b") }
   let(:bucket) { Segue::Bucket.new("music", Segue::Backblaze::Key.new("up", "up-secret"), key) }
-  let(:code) { Segue::Code.new(key) }
+  let(:code) { Segue::Code.new(Segue::AppSource.backblaze(key)) }
   let(:out) { StringIO.new }
 
   def explain(answers = "", app: "/nowhere")

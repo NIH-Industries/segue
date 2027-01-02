@@ -76,7 +76,7 @@ segue sync oldpc:music
 segue setup</code></pre>
 <p><code>oldpc:music</code> is the <code>music</code> folder you made on the PC. Being at home with a cable makes this much faster. If it's interrupted, run <code>segue sync</code> again and it carries on.</p>
 <p>After that, setup sends the library that the app needs, and <a href="index.html#listening">listens to your tracks</a> so they play better. It doesn't ask about
-Backblaze, as it already knows where your music goes. segue sends to one place at a time, so if you were using Backblaze, it stops updating that.</p>
+Backblaze, as it already knows where your music goes. When it asks how the app will get at it, choose <strong>Not yet</strong>, as that's what the next steps are for. segue sends to one place at a time, so if you were using Backblaze, it stops updating that.</p>
 <p>rclone may say that no host key validation is being performed. It's being done, by <code>ssh</code>.</p>
 
 <h2>4. Serve it, with a password</h2>
@@ -114,8 +114,12 @@ anything you'd mind people seeing.</p>
 <div class="warn"><p><strong>Don't use <code>tailscale funnel</code>.</strong> It looks much the same, but puts your music on the public internet, with only the password to protect it.</p></div>
 
 <h2>6. Tell the app</h2>
-<p>With Tailscale connected on your phone, open Segue's settings and change the source to <strong>Web address</strong>. Enter the address, and the name and password from step 4,
-then choose <strong>Check and save</strong>.</p>
+<p>On your Mac, with Tailscale connected:</p>
+<pre><code>segue setup key</code></pre>
+<p>Choose <strong>A web address</strong>, and enter the address from step 5 and the name and password from step 4. It checks that they work, then shows a code. Connect Tailscale on
+your phone, point its camera at the code, and open the link. Segue asks before it uses it.</p>
+<p>To type it in instead, change the source to <strong>Web address</strong> in the app's settings. Don't keep a picture of the code, as it has your password in it.</p>
+<p>For another device, run <code>segue setup key</code> again, or choose <strong>Show a code for another device</strong> in the app's settings.</p>
 <p>Turn off Wi-Fi and play something, to see that it works away from home. Tailscale has to be connected whenever the app fetches music, but tracks you've downloaded play without it.</p>
 
 <h2>When you get more music</h2>

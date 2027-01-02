@@ -19,9 +19,13 @@ segue setup only shows a code for Backblaze, so S3 and a web address have to be 
 - Still to do here: segue setup asking for the details and showing the code
 
 
-- The app that takes them was released as 0.3.0 on 2027-01-02, for the Mac and on TestFlight, so the rest can be done here now"""
+- The app that takes them was released as 0.3.0 on 2027-01-02, for the Mac and on TestFlight, so the rest can be done here now
+
+
+- Built here on 2027-01-02: for music that doesn't go to Backblaze, segue setup asks how the app gets at it, checks it, and shows the code. segue setup key does the same again. Kept in ~/.segue/app.yml
+- An S3 key that can write is refused, found out by trying to. Tried against rclone's http and s3 servers, and the app's own code reads the links. Still to do: scan one for real, and release it"""
 created_at = "2027-01-02T00:46:53.949979Z"
-updated_at = "2027-01-02T02:04:54.849060Z"
+updated_at = "2027-01-02T02:52:46.342921Z"
 tags = [
     "library",
     "storage",
