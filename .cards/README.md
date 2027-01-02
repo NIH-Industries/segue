@@ -2,14 +2,13 @@
 
 # segue
 
-## Todo (6)
+## Todo (5)
 
 - [Show clock and backtiming](show-clock-and-backtiming.toml) — priority: medium · tags: `timing`, `tui` · 🔒 blocked by: Playlist view
 - [Scheduled events and automation](scheduled-events-and-automation.toml) — priority: low · tags: `automation`, `timing` · 🔒 blocked by: Show clock and backtiming
 - [As-run log](as-run-log.toml) — priority: low · tags: `reporting`
 - [Rewrite in Rust](rewrite-in-rust.toml) — priority: low · tags: `rust`
 - [Have undo delete the bucket and keys too](have-undo-delete-the-bucket-and-keys-too.toml) — priority: medium · tags: `library`
-- [Keep the queue when the music can't be reached](keep-the-queue-when-the-music-can_t-be-reached.toml) — priority: high · tags: `queue`, `player`
 
 ## In Progress (4)
 
@@ -18,7 +17,7 @@
 - [Self hosting with Tailscale](self-hosting-with-tailscale.toml) — owner: claudia · priority: medium · tags: `docs`, `storage`
 - [Codes for every kind of source](codes-for-every-kind-of-source.toml) — owner: claudia · priority: medium · tags: `library`, `storage`
 
-## Done (7)
+## Done (8)
 
 - [Cart wall](cart-wall.toml) — owner: claudia · priority: medium · tags: `carts`, `tui`
 - [Talk-over ducking](talk-over-ducking.toml) — owner: claudia · priority: medium · tags: `audio`
@@ -27,6 +26,7 @@
 - [Album covers](album-covers.toml) — owner: claudia · priority: medium · tags: `library`
 - [Audio quality](audio-quality.toml) — owner: claudia · priority: medium · tags: `audio`, `library`
 - [Set up a collection by being asked](set-up-a-collection-by-being-asked.toml) — priority: high · tags: `library`
+- [Keep the queue when the music can't be reached](keep-the-queue-when-the-music-can_t-be-reached.toml) — owner: claudia · priority: high · tags: `queue`, `player`
 
 ## Blocked (0)
 

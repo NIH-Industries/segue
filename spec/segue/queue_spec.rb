@@ -99,14 +99,11 @@ RSpec.describe Segue::Queue, :sandboxed do
     expect(described_class.peek).to be_nil
   end
 
-  # the file is on the other side of a url, so there is nothing to look for
-  # here - mpv reports it if it turns out not to be there
-  it "keeps a library track that is played from a url, wherever its file was" do
-    Segue::Preferences.new[:remote] = "http://localhost:8080"
-    described_class.enqueue(title: "remote", artist: "a", album: "b", length: 1,
-                            key: "a/remote.mp3", path: "/nope/gone.mp3")
+  it "keeps them all when the place they're kept is away" do
+    %w[one two].each { |title| enqueue(title) }
 
-    expect(described_class.new.next[:title]).to eq("remote")
+    expect(described_class.new.next { :away }).to be_nil
+    expect(titles).to eq(%w[one two])
   end
 
   it "skips queued tracks whose file has gone away" do

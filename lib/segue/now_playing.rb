@@ -16,7 +16,7 @@ module Segue
         [0, Segue::Duration.time_of_day(now)],
         [0, "\n"],
         [0, state[:status].to_s]
-      ] + ducked(state) + [
+      ] + ducked(state) + notice(state) + [
         [0, "\n"],
         [8, preferences(state)],
         [0, "\n"]
@@ -27,6 +27,11 @@ module Segue
     # bring it back up is the mistake to catch.
     def ducked(state)
       state[:ducked] ? [[0, "  "], [11, "▼ ducked"]] : []
+    end
+
+    # Something that's wrong, which there's otherwise only silence to show for.
+    def notice(state)
+      state[:notice] ? [[0, "\n"], [9, state[:notice]]] : []
     end
 
     # The playing track's gain goes beside +loudness, so what evening out is

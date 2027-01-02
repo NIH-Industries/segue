@@ -75,7 +75,7 @@ module Segue
     # it as still to come. Nothing queued yet is asked about again next tick,
     # in case something turns up in time.
     def on_follow
-      @following = @queue.next
+      @following = @supply.next
       if @following
         cues = cues_for(@following)
         @player.follow(Segue::Source.location(@following), **placement(@following, cues))
@@ -95,7 +95,7 @@ module Segue
     def take_next
       following = @following
       @following = nil
-      following || @queue.next
+      following || @supply.next
     end
   end
 end

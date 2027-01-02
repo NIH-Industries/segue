@@ -420,6 +420,18 @@ RSpec.describe Segue::PlayerController, :sandboxed do
     expect(controller.state[:markable]).to be(false)
   end
 
+  it "keeps the queue, and starts nothing, while the music can't be reached" do
+    Segue::Queue.enqueue(key: "one.mp3", path: "/Volumes/segue-no-such-drive/one.mp3", title: "one", length: 100)
+    allow(controller.instance_variable_get(:@supply).instance_variable_get(:@log)).to receive(:call)
+    3.times { controller.next }
+
+    expect(Segue::Queue.length).to eq(1)
+    expect(player.loads).to be_empty
+    expect(notifiers).not_to have_received(:track_started)
+    expect(controller.state).to include(status: "Now Waiting", next_start: nil,
+                                        notice: start_with("can't reach /Volumes/segue-no-such-drive"))
+  end
+
   it "waits rather than falling over when played after a stop with nothing queued" do
     allow(notifiers).to receive(:track_resumed)
     controller.command(:stop)

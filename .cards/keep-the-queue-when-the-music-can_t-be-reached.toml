@@ -1,5 +1,6 @@
 name = "Keep the queue when the music can't be reached"
-status = "todo"
+status = "done"
+owner = "claudia"
 description = """
 On 2027-01-02 the remote was set but rclone serve wasn't running, so every track that was queued failed to open and was gone, with nothing said about it.
 
@@ -10,9 +11,13 @@ On 2027-01-02 the remote was set but rclone serve wasn't running, so every track
 - Say so on the screen and in player.log, which was empty: which address or folder, and that the queue has been kept
 - Carry on by itself once it's back, or on p, without hammering it meanwhile
 - Maybe play from the collection when the remote is down but the drive is attached, saying that it has. Library tracks have the same key in both
-- The daemon's notifier says a track has started before it's known to have loaded, so a run of failures could notify and scrobble too. Check"""
+- The daemon's notifier says a track has started before it's known to have loaded, so a run of failures could notify and scrobble too. Check
+
+
+
+Done: Reach says whether a track is here, missing or away, before it's taken off the queue. Supply keeps the queue while it's away, looks again every 10 seconds on a thread or at once on p, and plays from the collection if that's attached. Nothing is notified or scrobbled until the track is known to be there. Tried with the real player against a server stopped and started, and a collection taken away. Not covered: a server that goes away in the middle of a track, which still ends that track early"""
 created_at = "2027-01-02T03:43:39.000759Z"
-updated_at = "2027-01-02T03:43:39.000759Z"
+updated_at = "2027-01-02T03:52:33.698478Z"
 tags = [
     "queue",
     "player",

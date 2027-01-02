@@ -10,17 +10,19 @@ module Segue
     # Everything a screen needs to draw the player, as plain data that can go
     # down a socket: the daemon sends it, clients do the formatting.
     def state(now = Time.now)
-      { status: @status, artwork: artwork, next_start: next_start(now)&.to_f, overlap: overlap }
+      { status: @status, artwork: artwork, next_start: next_start(now)&.to_f, overlap: overlap,
+        notice: @supply.notice }
         .merge(track_state).merge(flags)
     end
 
     # When the head of the queue is due to start, for the playlist to count
     # its times from: as the playing track hands over, or straight away when
     # nothing is playing and the player will carry on by itself. Paused,
-    # stopped or told not to carry on, nothing is due.
+    # stopped or told not to carry on, nothing is due - nor when the music can't
+    # be reached, as there's no telling when it will be.
     def next_start(now = Time.now)
       return if @suspended || !@preferences.continue?
-      return now unless @track && @player.playing?
+      return (now unless @supply.away?) unless @track && @player.playing?
 
       now + [@cues.between(@player.position, @cues.handover(overlap)), 0].max
     end

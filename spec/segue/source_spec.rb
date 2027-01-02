@@ -44,23 +44,15 @@ RSpec.describe Segue::Source do
     end
   end
 
+  it "plays a library track from the collection when it's been told to" do
+    expect(described_class.location({ **track, local: true }, remote)).to eq(track[:path])
+  end
+
   describe ".local?" do
     it "knows a url from a path" do
       expect(described_class.local?("/Volumes/music/a.flac")).to be true
       expect(described_class.local?("http://localhost:8080/a.flac")).to be false
       expect(described_class.local?("https://example.com/a.flac")).to be false
-    end
-  end
-
-  describe ".available?" do
-    it "is whether the file is there when playing locally" do
-      expect(described_class.available?({ path: __FILE__ }, nil)).to be true
-      expect(described_class.available?({ path: "/nope/gone.mp3" }, nil)).to be false
-    end
-
-    # asking would cost a request per queued track, every time the queue is read
-    it "takes a remote track on trust rather than asking for it" do
-      expect(described_class.available?(track, remote)).to be true
     end
   end
 end

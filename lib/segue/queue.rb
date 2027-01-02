@@ -4,7 +4,7 @@ require "yaml"
 require "fileutils"
 require_relative "ffmpeg"
 require_relative "paths"
-require_relative "source"
+require_relative "reach"
 
 module Segue
   # The queue is a directory of yaml files named after the time they were
@@ -14,13 +14,18 @@ module Segue
 
     # Handing a track out drops it from the queue immediately, so the count is
     # what is still to come rather than including whatever is already playing.
+    #
+    # Whether it can be played is asked first: one that's missing is dropped for
+    # the next, and nothing is if the place they're kept is away.
     def next
-      path = Segue::Queue.entries.first
-      return unless path
+      while (path = Segue::Queue.entries.first)
+        track = YAML.load_file(path)
+        verdict = block_given? ? yield(track) : Segue::Reach.of(track)
+        return if verdict == :away
 
-      track = YAML.load_file(path)
-      FileUtils.rm_f path
-      Segue::Source.available?(track) ? track : self.next
+        FileUtils.rm_f path
+        return track if verdict == :here
+      end
     end
 
     class << self
@@ -95,14 +100,16 @@ module Segue
       # given - for a track that was taken off the queue to play and never
       # finished. The names count back from the first one queued, so they
       # sort before it. When a play started belongs to the play that was cut
-      # short - and is a Time, which the queue won't load.
+      # short - and is a Time, which the queue won't load. Playing from the
+      # drive instead of a server was only for then, too.
       def requeue(tracks)
         return if tracks.empty?
 
         first = entries.first
         millis = first ? File.basename(first).to_i - 1 : (Time.now.to_f * 1000).to_i
         tracks.each_with_index do |track, sequence|
-          File.write(File.join(Segue::Paths.queue, name_for(millis, sequence)), track.except(:start_time).to_yaml)
+          path = File.join(Segue::Paths.queue, name_for(millis, sequence))
+          File.write(path, track.except(:start_time, :local).to_yaml)
         end
       end
 

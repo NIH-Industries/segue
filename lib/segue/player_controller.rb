@@ -21,6 +21,7 @@ require_relative "queue"
 require_relative "notifiers"
 require_relative "prefetch"
 require_relative "source"
+require_relative "supply"
 
 module Segue
   class PlayerController
@@ -38,7 +39,7 @@ module Segue
       @analysis = analysis&.tap { |listener| listener.start(-> { @track }) }
       @player = player || Segue::Player.new
       @preferences = Segue::Preferences.new
-      @queue = Segue::Queue.new
+      @supply = Segue::Supply.new(clock: clock)
       @notifiers = notifiers || Segue::Notifiers.new
       @track = nil
       @artwork = nil
@@ -89,6 +90,7 @@ module Segue
       return send(name, cue) if %i[mark unmark].include?(name)
       return send(ACTIONS[name]) if ACTIONS.key?(name)
 
+      @supply.hurry if name == :play
       @preferences[name] = true if COMMANDS.include?(name)
     end
 

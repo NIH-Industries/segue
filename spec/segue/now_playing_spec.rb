@@ -13,6 +13,12 @@ RSpec.describe Segue::NowPlaying do
     expect(text(state)).to eq("21:00:00\nNow Waiting\n+autoplay -crossfade -loudness -scrobble\n")
   end
 
+  it "says what's wrong under the status" do
+    state = { status: "Now Waiting", notice: "can't reach localhost:8080" }
+
+    expect(text(state)).to include("Now Waiting\ncan't reach localhost:8080\n-autoplay")
+  end
+
   it "shows what evening out is doing to the playing track beside it" do
     state = { status: "Now Playing", track: { title: "Roads", length: 305 }, remaining: 61, loudness: true,
               gain: -6.5 }

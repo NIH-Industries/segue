@@ -13,7 +13,8 @@ module Segue
   # exactly as it loads a path, so nothing below this knows the difference.
   #
   # A track with no key - queued from a file rather than found in the library -
-  # is always played from where it sits.
+  # is always played from where it sits. So is one marked local, when the url
+  # can't be reached and the collection happens to be here.
   module Source
     module_function
 
@@ -24,22 +25,13 @@ module Segue
 
     def location(track, remote = base)
       key = track[:key]
-      return track[:path].to_s unless remote && key
+      return track[:path].to_s unless remote && key && !track[:local]
 
       "#{remote.chomp("/")}/#{escape(key)}"
     end
 
     def local?(location)
       !location.to_s.start_with?("http://", "https://")
-    end
-
-    # Whether a remote track is really there can't be known without asking for
-    # it, so it is taken on trust. mpv failing to load one costs a few seconds
-    # of silence; asking ahead would cost a request per queued track, every
-    # time the queue is read.
-    def available?(track, remote = base)
-      where = location(track, remote)
-      !local?(where) || File.exist?(where)
     end
 
     # Track names are full of spaces, hashes, ampersands and question marks,

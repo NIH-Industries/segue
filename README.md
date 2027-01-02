@@ -313,6 +313,10 @@ current one ends, which is not long to open a connection and buffer over it - so
 next track, and warms its album art, while the current one is still playing. A cache is what turns that into a
 track already sitting on local disk by the time the fade starts.
 
+If the server can't be reached, or the drive is unplugged, the player says so and keeps the queue, looking again every ten
+seconds until it's back. Library tracks play from the collection instead if it's attached. A single track that isn't there
+is skipped, which `~/.segue/player.log` has a note of.
+
 Nothing in segue authenticates. `rclone serve` is expected to be listening on localhost, holding the
 credentials itself, which keeps them out of segue and out of the urls handed to mpv.
 
