@@ -1,0 +1,19 @@
+name = "Self hosting with Tailscale"
+status = "inprogress"
+owner = "claudia"
+description = """
+Someone with an old PC at home can keep their collection on it, and play it in segue-apple from anywhere, without paying for storage.
+
+- The app's web address source, rclone serve http with a password, and tailscale serve for https. Nothing new needed in segue
+- The app only allows plain http on a local network, so tailscale serve rather than http to the PC
+- Keep the password even on Tailscale: the app takes a .ts.net name for the internet, and without one warns that anyone can play it
+- The guide is docs/home.html. On 2027-01-02 setup, the password and syncing over sftp were tried with a made up collection on one Mac
+- Still to do before publishing it: follow it with a real Linux PC and a phone away from home. The systemd service, ssh and tailscale serve haven't been tried
+- Not covered: Windows, a Mac as the server, or running segue on the PC itself. The gem on rubygems is still 0.2.0, so installing it that way gets an old one"""
+created_at = "2027-01-02T00:46:53.943328Z"
+updated_at = "2027-01-02T00:46:53.943328Z"
+tags = [
+    "docs",
+    "storage",
+]
+priority = "medium"

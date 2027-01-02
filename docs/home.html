@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep your music on a computer at home with Segue</title>
+<meta name="description" content="How to play your music collection in the Segue app from an old PC at home, privately, using Tailscale.">
+<style>
+:root { color-scheme: light dark; --ink: #1d1b22; --soft: #6a6573; --paper: #fbfaf8; --card: #f1eee9; --line: #ddd8d0; --accent: #b3261e; --wave: #b9b2a7; }
+@media (prefers-color-scheme: dark) { :root { --ink: #ece9f0; --soft: #a49eae; --paper: #17151b; --card: #221f28; --line: #37333f; --accent: #ff8a7a; --wave: #5a5464; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.0625rem/1.6 system-ui, sans-serif; }
+main { max-width: 43rem; margin: 0 auto; padding: 3rem 1.25rem 5rem; }
+h1 { font-size: clamp(2rem, 7vw, 2.9rem); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 1rem; text-wrap: balance; }
+h2 { font-size: 1.45rem; line-height: 1.25; margin: 3.25rem 0 .75rem; }
+h3 { font-size: 1.1rem; margin: 2rem 0 .25rem; }
+p, ul, ol { margin: .75rem 0; }
+li { margin: .3rem 0; }
+a { color: var(--accent); }
+.lead { font-size: 1.2rem; color: var(--soft); }
+code { font: .92em ui-monospace, Menlo, monospace; overflow-wrap: anywhere; }
+pre { background: var(--card); border-radius: 8px; padding: .9rem 1rem; overflow-x: auto; line-height: 1.55; }
+pre code { overflow-wrap: normal; }
+.warn { border-left: 4px solid var(--accent); padding: .1rem 0 .1rem 1rem; margin: 1.25rem 0; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .75rem .55rem 0; border-bottom: 1px solid var(--line); }
+small, footer { color: var(--soft); }
+footer { margin-top: 4rem; font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Keep your music on a computer at home</h1>
+<p class="lead">An old PC can hold your collection in place of Backblaze, and the Segue app can play from it wherever you are. Tailscale connects the two
+privately, so nothing is opened up to the internet.</p>
+
+<p><a href="index.html">The usual way</a> is easier, and puts a copy of your music somewhere other than home. This way there's no storage to pay for, and your
+music stays on a computer you own. It takes more typing, and only works while that computer and your internet connection do.</p>
+
+<p>You'll need:</p>
+<ul>
+<li>an old PC with room for your music, that can be left on. These steps are for Ubuntu or Debian Linux</li>
+<li>a Mac with <a href="https://brew.sh">Homebrew</a> and your music in one folder. segue gets the collection ready there, and sends it to the PC</li>
+<li>a <a href="https://tailscale.com">Tailscale</a> account. It's <a href="#cost">free for personal use</a></li>
+</ul>
+<p>The examples call the PC <code>oldpc</code>, and you <code>me</code>. Use your own names for both.</p>
+
+<h2>1. Put everything on Tailscale</h2>
+<p>Tailscale makes a private network of your own devices, wherever they are. Nobody else can reach them.</p>
+<p>On the PC:</p>
+<pre><code>curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up</code></pre>
+<p>It shows an address to open, where you sign in. Then <a href="https://tailscale.com/download">install Tailscale</a> on the Mac, and on your phone or iPad, and sign in with the same account.</p>
+<p>Find the PC on Tailscale's <a href="https://login.tailscale.com/admin/machines">Machines</a> page, and choose <strong>Disable key expiry</strong> from its menu. Otherwise it has to be signed in again
+every six months or so, and your music stops until it is.</p>
+
+<h2>2. Get the PC ready</h2>
+<pre><code>sudo apt install openssh-server curl unzip
+sudo -v ; curl https://rclone.org/install.sh | sudo bash
+mkdir -p ~/music</code></pre>
+<p>That lets the Mac send files to it, and installs <a href="https://rclone.org">rclone</a>, which will serve them to the app. Turn off sleep in the PC's power settings too.</p>
+
+<h2>3. Send your music</h2>
+<p>On the Mac, let it sign in to the PC without a password. Skip the first line if you already have an SSH key:</p>
+<pre><code>ssh-keygen -t ed25519
+ssh-copy-id me@oldpc
+ssh me@oldpc hostname</code></pre>
+<p>The last one should show the PC's name without asking for the PC's password. If it asks for your key's passphrase, run <code>ssh-add</code> first.</p>
+<p>Then install segue, and tell rclone about the PC:</p>
+<pre><code>brew trust nih-industries/tap
+brew install nih-industries/tap/segue
+rclone config create oldpc sftp ssh="ssh me@oldpc"</code></pre>
+<div class="warn"><p><strong>The folder on the PC is made the same as the one on your Mac.</strong> Anything else in it is deleted, though segue lists it and asks first. Start with an empty one.</p></div>
+<pre><code>segue scan ~/Music/collection
+segue sync oldpc:music
+segue setup</code></pre>
+<p><code>oldpc:music</code> is the <code>music</code> folder you made on the PC. Being at home with a cable makes this much faster. If it's interrupted, run <code>segue sync</code> again and it carries on.</p>
+<p>After that, setup sends the library that the app needs, and <a href="index.html#listening">listens to your tracks</a> so they play better. It doesn't ask about
+Backblaze, as it already knows where your music goes. segue sends to one place at a time, so if you were using Backblaze, it stops updating that.</p>
+<p>rclone may say that no host key validation is being performed. It's being done, by <code>ssh</code>.</p>
+
+<h2>4. Serve it, with a password</h2>
+<p>Back on the PC, make a password and keep it where only you can read it:</p>
+<pre><code>mkdir -p ~/.config/systemd/user
+(umask 077; cat &gt; ~/.config/segue-music.env &lt;&lt;END
+RCLONE_USER=me
+RCLONE_PASS=$(openssl rand -hex 8)
+END
+)
+cat ~/.config/segue-music.env</code></pre>
+<p>That shows the name and password, which you'll need for the app. Next, have rclone start whenever the PC does:</p>
+<pre><code>cat &gt; ~/.config/systemd/user/segue-music.service &lt;&lt;'END'
+[Unit]
+Description=Music for Segue
+
+[Service]
+EnvironmentFile=%h/.config/segue-music.env
+ExecStart=/usr/bin/rclone serve http %h/music --addr 127.0.0.1:8080 --read-only
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+END
+systemctl --user daemon-reload
+systemctl --user enable --now segue-music
+sudo loginctl enable-linger $USER</code></pre>
+<p>It can only read your music, and only the PC itself can reach it so far. The last line keeps it going when you aren't signed in.</p>
+
+<h2>5. Let your devices reach it</h2>
+<pre><code>sudo tailscale serve --bg 8080</code></pre>
+<p>The first time, it may give you an address to open, to turn on HTTPS. That puts the PC's name on a public list of certificates. Nobody can reach the PC because of it, but don't name it
+anything you'd mind people seeing.</p>
+<p>It then shows where your music is, something like <code>https://oldpc.tail1234.ts.net</code>. It carries on after a restart. To see the address again, run <code>tailscale serve status</code>.</p>
+<div class="warn"><p><strong>Don't use <code>tailscale funnel</code>.</strong> It looks much the same, but puts your music on the public internet, with only the password to protect it.</p></div>
+
+<h2>6. Tell the app</h2>
+<p>With Tailscale connected on your phone, open Segue's settings and change the source to <strong>Web address</strong>. Enter the address, and the name and password from step 4,
+then choose <strong>Check and save</strong>.</p>
+<p>Turn off Wi-Fi and play something, to see that it works away from home. Tailscale has to be connected whenever the app fetches music, but tracks you've downloaded play without it.</p>
+
+<h2>When you get more music</h2>
+<p>Put it in the folder on your Mac and run <code>segue setup</code> again, with the PC on.</p>
+
+<h2>It isn't much of a backup</h2>
+<p>You have two copies, but a fire or a burglar could take both. What you delete from your Mac goes from the PC too, once you've agreed to it, and the PC doesn't keep
+old versions as the Backblaze bucket does. Keep another copy somewhere else.</p>
+
+<h2 id="cost">What Tailscale costs</h2>
+<p>Nothing, for most people. Its <a href="https://tailscale.com/pricing">Personal plan</a> is free for non-commercial use, with up to 6 people and as many of their devices as you like.
+You'd pay if you use it for business, or need more people or features than that. Paid plans start at US$8 a month for each person <small>(January 2027)</small>.</p>
+<p>Sign up with a personal account, such as Gmail or Apple. With an address at your own domain, Tailscale takes you for a business and starts a trial. If it's only for personal use,
+you can change to the free plan.</p>
+
+<h2>If it doesn't work</h2>
+<table>
+<tr><th>What happens</th><th>What to do</th></tr>
+<tr><td>The app can't connect</td><td>Check that Tailscale is connected on the phone, and that the PC is on and awake</td></tr>
+<tr><td>The server answered 502</td><td>Tailscale is working but rclone isn't. On the PC, <code>systemctl --user status segue-music</code> says why</td></tr>
+<tr><td>That key or password wasn't accepted</td><td>Run <code>cat ~/.config/segue-music.env</code> on the PC, and type them in again</td></tr>
+<tr><td>There's no library there yet</td><td>Run <code>segue setup</code> on your Mac again, and let it finish</td></tr>
+<tr><td>Anyone can play and copy this music</td><td>The server isn't asking for a password. Check that step 4 made <code>segue-music.env</code>, then run <code>systemctl --user restart segue-music</code></td></tr>
+<tr><td>Music stops or is slow to start away from home</td><td>It can only be as fast as your home internet uploads. Download what you want to hear before you go</td></tr>
+</table>
+
+<h2>If you change your mind</h2>
+<p>On the PC, this stops serving your music and leaves the files alone:</p>
+<pre><code>sudo tailscale serve reset
+systemctl --user disable --now segue-music</code></pre>
+<p>The first line stops anything else you've shared with <code>tailscale serve</code> too.</p>
+
+<footer>
+<p><a href="index.html">Play your own music with Segue</a>. <a href="index.html#support">Getting help</a>. <a href="privacy.html">Privacy policy</a>.</p>
+</footer>
+</main>
+</body>
+</html>

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## 0.6.1 - 2027-01-02
+
+- A guide to keeping a collection on a computer at home, and playing it from anywhere with Tailscale
 - Forget an album's cover when it's been taken out of its tracks, rather than keeping the old one
 
 ## 0.6.0 - 2026-12-31

@@ -2,18 +2,20 @@
 
 # segue
 
-## Todo (5)
+## Todo (6)
 
 - [Show clock and backtiming](show-clock-and-backtiming.toml) — priority: medium · tags: `timing`, `tui` · 🔒 blocked by: Playlist view
 - [Scheduled events and automation](scheduled-events-and-automation.toml) — priority: low · tags: `automation`, `timing` · 🔒 blocked by: Show clock and backtiming
 - [As-run log](as-run-log.toml) — priority: low · tags: `reporting`
 - [Rewrite in Rust](rewrite-in-rust.toml) — priority: low · tags: `rust`
 - [Have undo delete the bucket and keys too](have-undo-delete-the-bucket-and-keys-too.toml) — priority: medium · tags: `library`
+- [Codes for every kind of source](codes-for-every-kind-of-source.toml) — priority: medium · tags: `library`, `storage`
 
-## In Progress (2)
+## In Progress (3)
 
 - [Playlist view](playlist-view.toml) — owner: claudia · priority: high · tags: `playlist`, `tui`
 - [Cue points](cue-points.toml) — owner: claudia · priority: high · tags: `timing`
+- [Self hosting with Tailscale](self-hosting-with-tailscale.toml) — owner: claudia · priority: medium · tags: `docs`, `storage`
 
 ## Done (7)
 

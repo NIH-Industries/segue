@@ -93,6 +93,9 @@ app that opens one should ask before using it, since any web page can have a lin
 private bucket in the account, whether or not setup made it. That's for a new device, or to replace a key that was deleted
 because a device was lost.
 
+To keep the collection on a computer at home instead, and reach it through Tailscale, follow
+[Keep your music on a computer at home](https://nih-industries.github.io/segue/home.html).
+
 `segue setup undo` empties the bucket that setup made, old versions and all, so that Backblaze will let it be deleted, and
 forgets the keys. It won't empty a bucket that was there before setup was.
 

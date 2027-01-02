@@ -1,0 +1,20 @@
+name = "Codes for every kind of source"
+status = "todo"
+description = """
+segue setup only shows a code for Backblaze, so S3 and a web address have to be typed in on a phone.
+
+- Add kinds to the link for what the app can already use: segue://source?kind=web with an address, name and password, and kind=s3 with a server, region, bucket and read-only key. Leave backblaze as it is, so old codes still work
+- segue only knows where it uploads, which isn't what the app plays from, so it has to ask: the web address and password, or the S3 server and a read-only key
+- Check what it's given before showing the code, as is done for Backblaze. Refuse or warn about an S3 key that can write
+- Somewhere to ask for one again, as segue setup key does now
+- Needs a change in segue-apple too: Source(link:) refuses anything but backblaze. The offer should say which address it's for, as any web page can have a link in it
+- An app too old to know a kind ignores the link, so release the app first
+- Android will read the same links, so settle the format once
+- Then the Tailscale guide can end with a code rather than typing"""
+created_at = "2027-01-02T00:46:53.949979Z"
+updated_at = "2027-01-02T00:46:53.949979Z"
+tags = [
+    "library",
+    "storage",
+]
+priority = "medium"
