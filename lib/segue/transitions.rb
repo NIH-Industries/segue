@@ -35,7 +35,7 @@ module Segue
 
     # Playing, carrying on by itself, and nothing already under way.
     def awake?
-      @track && @preferences.continue? && !@suspended && !@player.fading? && !@following
+      @track && @preferences.continue? && !@suspended && !@player.fading? && !@following && !@supply.fetching?
     end
 
     # Straight into the next track with no gap and no fade: after a hard
@@ -52,6 +52,41 @@ module Segue
 
     def crossfade_due?
       @preferences.crossfade? && !@cues.cut? && @handover.due?(@player.position, overlap)
+    end
+
+    # A skip always fades out, whatever the track's ending - it is being
+    # taken off part way through, not reaching its end.
+    def on_skip
+      track = take_next
+      return when_playing_track if (@skipping = held_up?(track))
+
+      @notifiers.track_suspended
+      advance(track)
+    end
+
+    def on_crossfade
+      track = take_next
+      return when_playing_track if held_up?(track)
+
+      @notifiers.track_finished(@track)
+      advance(track, **ramps(@cues, @player.position))
+    end
+
+    # While the next track is being fetched, this one may as well play on.
+    def held_up?(track)
+      track.nil? && @supply.fetching?
+    end
+
+    def advance(track, **ramps)
+      @track = track
+      unless @track
+        @player.fadeout
+        return when_empty
+      end
+
+      started
+      @player.crossfade(Segue::Source.location(@track), **placement(@track, @cues), **ramps)
+      when_playing_track
     end
 
     # How the two tracks swap over, from how the outgoing one ends. One that

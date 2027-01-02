@@ -16,12 +16,13 @@ module Segue
     # what is still to come rather than including whatever is already playing.
     #
     # Whether it can be played is asked first: one that's missing is dropped for
-    # the next, and nothing is if the place they're kept is away.
+    # the next, and nothing is if the place they're kept is away, or it's still
+    # being fetched.
     def next
       while (path = Segue::Queue.entries.first)
         track = YAML.load_file(path)
         verdict = block_given? ? yield(track) : Segue::Reach.of(track)
-        return if verdict == :away
+        return if %i[away fetching].include?(verdict)
 
         FileUtils.rm_f path
         return track if verdict == :here

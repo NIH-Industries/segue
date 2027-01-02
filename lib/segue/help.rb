@@ -57,7 +57,7 @@ module Segue
         autoplay on/off: continue playing tracks or stop at the end of current track
         crossfade on/off: 5 second crossfade when changing tracks
         loudness on/off/-16: even out how loud tracks sound, to a target in LUFS (default -16)
-        remote url/off: play library tracks from a url instead of from local files
+        remote bucket/url/off: play library tracks from a bucket that rclone knows, or a url, instead of local files
         scrobble on/off: send track information to last.fm (requires an api key)
 
       help: show this

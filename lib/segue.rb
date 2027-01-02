@@ -31,6 +31,7 @@ require_relative "segue/publisher"
 require_relative "segue/quality"
 require_relative "segue/quality_command"
 require_relative "segue/queue"
+require_relative "segue/remote_command"
 require_relative "segue/scanner"
 require_relative "segue/source"
 require_relative "segue/screen"
@@ -40,8 +41,6 @@ require_relative "segue/notifiers"
 require_relative "segue/scrobbler"
 
 module Segue
-  OFF = %w[off none local].freeze
-
   def self.autoplay(value)
     Segue::Preferences.new[:autoplay] = value == "on"
   end
@@ -134,9 +133,6 @@ module Segue
     connection.close
   end
 
-  # Where the collection is served from, for a library that is somewhere other
-  # than this machine. Tracks queued from a file rather than found in the
-  # library are unaffected - they are always played from where they sit.
   # Straight to the daemon when one is running, so it is acted on at once.
   # Otherwise it is left as a flag for whichever player starts next, which is
   # what these did before there was a daemon to talk to.
@@ -148,13 +144,6 @@ module Segue
   # leave for later when it isn't running.
   def self.duck
     puts "the player is not running" unless Segue::Client.command(:duck)
-  end
-
-  def self.remote(value)
-    preferences = Segue::Preferences.new
-    preferences[:remote] = OFF.include?(value.to_s.downcase) ? nil : value if value
-    base = preferences[:remote]
-    puts base ? "playing the library from #{base}" : "playing the library from local files"
   end
 
   def self.remove(index)
@@ -193,7 +182,7 @@ module Segue
   def self.add(args)
     ids = Segue::Ids.expand(args.join(" "))
     tracks = Segue::Library.new.fetch(ids)
-    tracks.each { |track| Segue::Queue.enqueue(track.slice(:key, :path, :title, :artist, :album, :length)) }
+    tracks.each { |track| Segue::Queue.enqueue(track.slice(:key, :path, :title, :artist, :album, :length, :size)) }
     missed = ids.uniq.length - tracks.map { |track| track[:id] }.uniq.length
     puts "#{missed} of the ids given matched no track" if missed.positive?
     list

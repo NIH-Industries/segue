@@ -22,12 +22,16 @@ module Segue
     module_function
 
     def of(track)
+      return Segue::TrackCache.fetch(track) if Segue::Source.fetched?(track)
+
       where = Segue::Source.location(track)
       Segue::Source.local?(where) ? file(where, track) : url(where)
     end
 
     # The place rather than the track, for saying what can't be reached.
     def place(track)
+      return Segue::Source.base if Segue::Source.fetched?(track)
+
       where = Segue::Source.location(track)
       return URI(Segue::Source.base).then { |uri| "#{uri.host}:#{uri.port}" } unless Segue::Source.local?(where)
 

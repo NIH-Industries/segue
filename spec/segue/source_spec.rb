@@ -24,6 +24,25 @@ RSpec.describe Segue::Source do
     end
   end
 
+  describe "somewhere that rclone knows" do
+    it "isn't a url, whatever else it is" do
+      expect(%w[b2:music b2: :sftp,host=attic:music].map { |remote| described_class.rclone?(remote) }).to all(be true)
+      expect(["http://localhost:8080", "HTTPS://example.com", "/Volumes/a:b", nil].map do |remote|
+        described_class.rclone?(remote)
+      end).to all(be false)
+    end
+
+    it "plays a track from what has been fetched", :sandboxed do
+      expect(described_class.location(track, "b2:music")).to start_with(Segue::Paths.tracks).and(end_with(".flac"))
+      expect(described_class.location({ path: "/tmp/demo.mp3" }, "b2:music")).to eq("/tmp/demo.mp3")
+    end
+
+    it "has the key as it is for rclone" do
+      expect(described_class.address(track, "b2:music")).to eq("b2:music/aphex/xtal.flac")
+      expect(described_class.address(track, "b2:")).to eq("b2:aphex/xtal.flac")
+    end
+  end
+
   describe ".escape" do
     it "escapes spaces" do
       expect(described_class.escape("The xx/01 Intro.mp3")).to eq("The%20xx/01%20Intro.mp3")

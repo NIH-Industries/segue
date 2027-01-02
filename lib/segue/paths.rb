@@ -25,6 +25,11 @@ module Segue
       File.join(home, "artwork").tap { |path| FileUtils.mkdir_p path }
     end
 
+    # Library tracks fetched from a bucket to play.
+    def tracks
+      File.join(home, "tracks").tap { |path| FileUtils.mkdir_p path }
+    end
+
     def preferences
       File.join(home, "preferences.yml")
     end

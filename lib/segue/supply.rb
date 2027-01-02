@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+require_relative "fetching"
 require_relative "queue"
 require_relative "reach"
 require_relative "source"
+require_relative "track"
 
 module Segue
   # Hands the player its next track, and keeps the queue as it is when the place
@@ -10,23 +12,41 @@ module Segue
   class Supply
     RETRY_SECONDS = 10
 
-    # What's wrong, for the screen to show.
-    attr_reader :notice
-
     def initialize(clock:, log: ->(message) { warn "#{Time.now} #{message}" })
       @clock = clock
       @log = log
       @queue = Segue::Queue.new
+      @fetching = Segue::Fetching.new(clock)
       @again = nil
     end
 
+    # What's wrong, or being waited for, for the screen to show.
+    def notice
+      @notice || (@awaited && "fetching #{Segue::Track.title(@awaited)}")
+    end
+
     def next
+      @awaited = nil
       return if away? && !back?
 
       track = @queue.next { |candidate| judge(candidate) }
       # Nothing left to be waiting for.
       @notice = @again = nil if track.nil? && Segue::Queue.entries.empty?
       track
+    end
+
+    # Whether the next track was still on its way when it was last asked for.
+    def fetching?
+      !@awaited.nil?
+    end
+
+    # Has the next track here by the time it's wanted, whatever has been done to
+    # the queue since the last look.
+    def prepare
+      return unless Segue::Source.rclone?(Segue::Source.base)
+
+      track = Segue::Queue.peek
+      @fetching.prepare(track) if track && Segue::Source.fetched?(track)
     end
 
     def away?
@@ -41,21 +61,29 @@ module Segue
     private
 
     def judge(track)
-      verdict = Segue::Reach.of(track)
+      verdict = verdict_on(track)
       return instead(track) if verdict == :away && here_as_well?(track)
 
       case verdict
       when :here then clear
-      when :missing then @log.call("skipped #{Segue::Source.location(track)}, which isn't there")
+      when :fetching then @awaited = track
+      when :missing then @log.call("skipped #{Segue::Source.address(track)}, which isn't there")
       when :away then wait_for(Segue::Reach.place(track))
       end
       verdict
     end
 
+    def verdict_on(track)
+      return Segue::Reach.of(track) unless Segue::Source.fetched?(track)
+
+      # Played last, so the last to be cleared away.
+      @fetching.verdict(track).tap { |verdict| Segue::TrackCache.touch(track) if verdict == :here }
+    end
+
     # A library track has the same key in both, so the collection will do when
     # it's attached and the server isn't answering.
     def here_as_well?(track)
-      !Segue::Source.local?(Segue::Source.location(track)) && File.file?(track[:path].to_s)
+      Segue::Source.elsewhere?(track) && File.file?(track[:path].to_s)
     end
 
     def instead(track)

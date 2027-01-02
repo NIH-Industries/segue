@@ -27,14 +27,20 @@ module Segue
       return nil unless track
 
       Thread.new do
-        where = Segue::Source.location(track)
-        fetch(where) unless Segue::Source.local?(where)
+        warm(track)
         Segue::Artwork.for(track)
       rescue StandardError
         # Nothing here is worth interrupting playback for - the load that
         # follows will fail or succeed on its own merits either way.
         nil
       end
+    end
+
+    def warm(track)
+      return Segue::TrackCache.fetch(track) if Segue::Source.fetched?(track)
+
+      where = Segue::Source.location(track)
+      fetch(where) unless Segue::Source.local?(where)
     end
 
     # A ranged request rather than reading and abandoning the whole body, so

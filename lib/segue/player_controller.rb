@@ -124,37 +124,13 @@ module Segue
 
     def when_playing
       pick_up_analysis
-      return on_skip if @preferences.skip?
+      return on_skip if @preferences.skip? || @skipping
 
       skip_gap
       return on_followed if @following && @player.followed?
       return on_follow if follow_due?
       return on_crossfade if crossfade_due?
 
-      when_playing_track
-    end
-
-    # A skip always fades out, whatever the track's ending - it is being
-    # taken off part way through, not reaching its end.
-    def on_skip
-      @notifiers.track_suspended
-      advance
-    end
-
-    def on_crossfade
-      @notifiers.track_finished(@track)
-      advance(**ramps(@cues, @player.position))
-    end
-
-    def advance(**ramps)
-      @track = take_next
-      unless @track
-        @player.fadeout
-        return when_empty
-      end
-
-      started
-      @player.crossfade(Segue::Source.location(@track), **placement(@track, @cues), **ramps)
       when_playing_track
     end
 
@@ -167,6 +143,7 @@ module Segue
     # behind it - and the art of the next track is warmed with it, which is why
     # only the first track of a session waits for its own.
     def started
+      @skipping = false
       @cues = cues_for(@track)
       @handover = Segue::Handover.new(@cues, @clock)
       @gain = Segue::Loudness.for(@track, library, files)
@@ -196,6 +173,7 @@ module Segue
     end
 
     def when_playing_track
+      @supply.prepare
       @status = "Now Playing"
       showing
     end

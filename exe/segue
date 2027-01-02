@@ -48,7 +48,7 @@ when "play"
 when "player"
   Segue.player
 when "remote"
-  Segue.remote(ARGV.shift)
+  Segue::RemoteCommand.call(ARGV.shift)
 when "remove"
   Segue.remove(ARGV.shift)
 when "publish"

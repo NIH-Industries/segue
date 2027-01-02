@@ -331,6 +331,55 @@ RSpec.describe Segue::PlayerController, :sandboxed do
     expect(player.loads.last).to include(how: :crossfade, path: end_with("two.mp3"))
   end
 
+  describe "when the next track is still being fetched" do
+    let(:arrived) { [] }
+
+    before do
+      enqueue("one")
+      controller.next
+      Segue::Preferences.new[:remote] = "b2:music"
+      fetching = instance_double(Segue::Fetching, prepare: nil)
+      allow(fetching).to receive(:verdict) { arrived.empty? ? :fetching : :here }
+      controller.instance_variable_get(:@supply).instance_variable_set(:@fetching, fetching)
+      enqueue("two")
+    end
+
+    it "plays on after a skip until it's here" do
+      controller.command(:skip)
+      3.times { controller.next }
+      expect(player.loads.length).to eq(1)
+      expect(controller.state).to include(status: "Now Playing", notice: "fetching two", track: include(title: "one"))
+
+      arrived << true
+      2.times { controller.next }
+      expect(player.loads.length).to eq(2)
+      expect(player.loads.last).to include(how: :crossfade, path: start_with(Segue::Paths.tracks))
+      expect(controller.state).to include(notice: nil, track: include(title: "two"))
+    end
+
+    it "plays on past where it would have crossfaded, without waking for it over and over" do
+      player.position = 196
+      controller.next
+      expect(player.loads.length).to eq(1)
+      expect(notifiers).not_to have_received(:track_finished).with(include(title: "one"))
+      expect(controller.wake_in).to be_nil
+
+      arrived << true
+      controller.next
+      expect(player.loads.last).to include(how: :crossfade)
+    end
+
+    it "starts it as soon as it's here when the one before has ended" do
+      allow(player).to receive(:playing?).and_return(false)
+      2.times { controller.next }
+      expect(controller.state).to include(status: "Now Waiting", track: nil)
+
+      arrived << true
+      controller.next
+      expect(player.loads.last).to include(how: :play, path: start_with(Segue::Paths.tracks))
+    end
+  end
+
   it "says how long until the next handover, so the daemon can wake for it" do
     library.set_cue("one.mp3", :segue, 150)
     enqueue("one")
