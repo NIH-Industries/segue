@@ -2,10 +2,12 @@
 
 ## Unreleased
 
+## 0.8.0 - 2027-01-03
+
 - Keep the queue when the drive is unplugged or the server isn't running, rather than throwing it all away. The player says
   what it can't reach, and carries on once it can. It plays from the drive meanwhile if that's attached
 - `segue publish` leaves out where the collection is on your computer
-- `segue publish` sends the waveforms too, for the Segue app to draw once it knows how
+- `segue publish` sends the waveforms too, for the Segue app to draw
 - `segue remote b2:my-music` plays straight from a bucket, or anywhere else rclone reaches, with no `rclone serve` to run.
   Tracks are fetched ahead of time and kept, up to 20GB
 - `segue` lists its commands by what they're for: the Segue app, the player in the terminal, or both. The readme is split
