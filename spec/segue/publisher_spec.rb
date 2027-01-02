@@ -53,6 +53,42 @@ RSpec.describe Segue::Publisher, :sandboxed do
     expect(names.length).to eq(3)
   end
 
+  context "with waveforms" do
+    let(:waveforms) { Segue::Waveforms.new }
+
+    def opened
+      file = JSON.parse(File.read(File.join(published, "manifest.json")))["files"]["waveforms"]
+      data = Zlib::Inflate.new(-Zlib::MAX_WBITS).inflate(File.binread(File.join(published, file["name"])))
+      expect(Digest::SHA256.hexdigest(data)).to eq(file["sha256"])
+      copy = File.join(@root, "copy.db").tap { |path| File.binwrite(path, data) }
+      SQLite3::Database.new(copy, readonly: true).execute("SELECT key, seconds, shape FROM waveforms")
+    end
+
+    it "publishes those of the library, and not where other files are on this computer" do
+      levels = [[0.0, -60.0], [1.0, 0.0]]
+      ["a.mp3", "gone.mp3", "/Users/someone/private.mp3"].each { |key| waveforms.record(key, levels) }
+      publisher.publish
+
+      key, seconds, shape = opened.first
+      expect(opened.length).to eq(1)
+      expect([key, seconds, shape.bytes]).to eq(["a.mp3", *waveforms.find("a.mp3").to_a])
+    end
+
+    it "publishes the same file until there's something new in it, and then only that one" do
+      waveforms.record("a.mp3", [[0.0, -10.0]])
+      publisher.publish
+      before = names
+      waveforms.record("/elsewhere.mp3", [[0.0, -10.0]])
+      publisher.publish
+      expect(names).to eq(before)
+
+      waveforms.record("a.mp3", [[0.0, -20.0]])
+      publisher.publish
+      expect(names.length).to eq(before.length)
+      expect(names.grep(/waveforms/)).not_to eq(before.grep(/waveforms/))
+    end
+  end
+
   it "takes away only what it put there" do
     publisher.publish
     File.write(File.join(published, "notes.txt"), "mine")

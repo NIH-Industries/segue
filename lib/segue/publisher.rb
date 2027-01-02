@@ -11,10 +11,11 @@ require_relative "bucket"
 require_relative "library"
 require_relative "paths"
 require_relative "preferences"
+require_relative "waveforms"
 
 module Segue
-  # Puts the library and covers beside the music, for a player elsewhere to
-  # fetch - the phone.
+  # Puts the library, covers and waveforms beside the music, for a player
+  # elsewhere to fetch - the phone.
   #
   # They go in a hidden directory of the collection itself, so mirroring the
   # drive to a bucket takes them along, where files only ever uploaded would be
@@ -50,6 +51,7 @@ module Segue
       @directory = File.join(root, DIRECTORY).tap { |path| FileUtils.mkdir_p path }
       files = { library: store(Segue::Paths.library, compress: true) }
       files[:covers] = store(Segue::Paths.covers) if File.exist?(Segue::Paths.covers)
+      files[:waveforms] = waveforms if File.exist?(Segue::Paths.waveforms)
       write_manifest(files)
       sweep(files)
       @out.puts "#{@library.count} tracks published to #{@directory}"
@@ -61,9 +63,20 @@ module Segue
     # Compressed without a header, which is the form iOS can read. Covers are
     # jpegs, and no smaller for it.
     def store(database, compress: false)
-      data = snapshot(database)
+      keep(File.basename(database, ".db"), snapshot(database), compress: compress)
+    end
+
+    def waveforms
+      Dir.mktmpdir("segue-publish") do |directory|
+        copy = File.join(directory, "waveforms.db")
+        Segue::Waveforms.publish(copy)
+        keep("waveforms", File.binread(copy), compress: true)
+      end
+    end
+
+    def keep(kind, data, compress:)
       digest = Digest::SHA256.hexdigest(data)
-      name = "#{File.basename(database, ".db")}-#{digest[0, 16]}.#{compress ? "deflate" : "db"}"
+      name = "#{kind}-#{digest[0, 16]}.#{compress ? "deflate" : "db"}"
       path = File.join(@directory, name)
       unless File.exist?(path)
         File.binwrite("#{path}.part", compress ? deflate(data) : data)
@@ -102,7 +115,7 @@ module Segue
     # Only what this put there, whatever else turns up in the directory.
     def sweep(files)
       keep = files.values.map { |file| file[:name] }
-      Dir.glob("{library,covers}-*.{db,deflate,part}", base: @directory).each do |name|
+      Dir.glob("{library,covers,waveforms}-*.{db,deflate,part}", base: @directory).each do |name|
         FileUtils.rm File.join(@directory, name) unless keep.include?(name)
       end
     end

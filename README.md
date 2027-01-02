@@ -236,13 +236,17 @@ index. After clearing out a lot at once, run `segue scan` first so the index kno
 
 ### Publishing the library
 
-`segue publish` puts a copy of the index and the covers in a hidden `.segue` directory in the collection, where
+`segue publish` puts a copy of the index, the covers and the waveforms in a hidden `.segue` directory in the collection, where
 [segue on a phone](https://github.com/NIH-Industries/segue-apple) looks for them. Mirroring the drive to a bucket with
 `segue sync` takes them along with the music.
 
 `segue publish b2:my-music` uploads them straight away as well, and remembers where for next time (`segue publish off`
 forgets). It only ever changes `.segue` in the bucket. Sync the music first, so the phone isn't told about tracks that
 haven't arrived.
+
+`manifest.json` there names the files, each with a digest of what's in it before it was compressed. Waveforms are a sqlite
+database like the one in `~/.segue/waveforms.db`, leaving out any file that isn't in the library. An app should ignore
+files that it doesn't know about, and do without any that aren't there.
 
 ### Covers
 

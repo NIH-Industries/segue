@@ -15,9 +15,29 @@ module Segue
       CREATE TABLE IF NOT EXISTS waveforms (key TEXT PRIMARY KEY, seconds REAL NOT NULL, shape BLOB NOT NULL);
     SQL
 
+    # As it's published: only what is in the library, since a file queued from
+    # elsewhere is known by where it is on this computer. In order, so that it
+    # comes out the same until there's something new in it.
+    PUBLISHED = <<~SQL
+      ATTACH ? AS heard;
+      ATTACH ? AS library;
+      CREATE TABLE waveforms (key TEXT PRIMARY KEY, seconds REAL NOT NULL, shape BLOB NOT NULL) WITHOUT ROWID;
+      INSERT INTO waveforms SELECT key, seconds, shape FROM heard.waveforms
+        WHERE key IN (SELECT key FROM library.tracks) ORDER BY key;
+    SQL
+
     # Only a store that already exists, as there is nothing to draw without.
     def self.existing
       new if File.exist?(Segue::Paths.waveforms)
+    end
+
+    def self.publish(path, library: Segue::Paths.library)
+      db = SQLite3::Database.new(path)
+      db.busy_timeout = 5000
+      sources = [Segue::Paths.waveforms, library]
+      PUBLISHED.split(";\n").each { |statement| db.execute(statement, statement.include?("?") ? [sources.shift] : []) }
+    ensure
+      db&.close
     end
 
     def initialize(path = Segue::Paths.waveforms)
