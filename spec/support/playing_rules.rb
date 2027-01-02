@@ -27,6 +27,9 @@ module PlayingRules
     { name: "starts the next after cue out", length: 200, marks: { segue: 180, cue_out: 150 }, position: 150 },
     { name: "starts the next before cue in", length: 200, marks: { cue_in: 10, segue: 5 }, position: 10 },
     { name: "stops before it starts", length: 200, marks: { cue_in: 100, cue_out: 50 }, position: 100 },
+    { name: "silence before a hidden track", length: 200, marks: { gap: 60, resume: 160, segue: 190 }, position: 190 },
+    { name: "silence past cue out", length: 200, marks: { gap: 60, resume: 160, cue_out: 150 }, position: 145 },
+    { name: "silence before cue in", length: 200, marks: { cue_in: 70, gap: 60, resume: 160 }, position: 195 },
     { name: "shorter than the overlap", length: 3, position: 0 }
   ].freeze
 
