@@ -40,6 +40,20 @@ RSpec.describe Segue::Publisher, :sandboxed do
     expect(manifest["files"].keys).to eq(["library"])
   end
 
+  it "doesn't say where the collection is on this computer" do
+    Segue::Covers.new(library, out: out)
+    Segue::Waveforms.new.record("a.mp3", [[0.0, -10.0]])
+    publisher.publish
+    published_data = manifest["files"].values.map do |file|
+      data = File.binread(File.join(published, file["name"]))
+      file["compressed"] ? Zlib::Inflate.new(-Zlib::MAX_WBITS).inflate(data) : data
+    end
+
+    expect(published_data.length).to eq(3)
+    expect(published_data).to all(satisfy { |data| !data.include?(@root) })
+    expect(library.root).to eq(@root)
+  end
+
   it "publishes covers once there are some, and leaves them be when only the library changes" do
     Segue::Covers.new(library, out: out)
     publisher.publish

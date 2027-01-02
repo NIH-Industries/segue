@@ -94,8 +94,19 @@ module Segue
         db.busy_timeout = 5000
         db.execute("VACUUM INTO ?", [copy])
         db.close
+        forget_root(copy) if database == Segue::Paths.library
         File.binread(copy)
       end
+    end
+
+    # Where the collection is on this computer is nobody else's business, and no
+    # use to them. Vacuumed again, as what's deleted stays in the file until then.
+    def forget_root(copy)
+      db = SQLite3::Database.new(copy)
+      db.execute("DELETE FROM meta WHERE key = 'root'")
+      db.execute("VACUUM")
+    ensure
+      db&.close
     end
 
     def deflate(data)
