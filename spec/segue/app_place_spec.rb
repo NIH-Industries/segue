@@ -88,8 +88,9 @@ RSpec.describe Segue::AppPlace, :sandboxed do
 
   context "with S3" do
     before do
-      able = system("rclone", "serve", "s3", "--help", %i[out err] => File::NULL)
-      skip "this rclone can't be an S3 server" unless able
+      # An older one shows its help for serve instead, and says that went well.
+      help, = Open3.capture2e("rclone", "serve", "s3", "--help")
+      skip "this rclone can't be an S3 server" unless help.include?("--auth-key")
     end
 
     it "takes what rclone knows already, and a key that can only read" do
